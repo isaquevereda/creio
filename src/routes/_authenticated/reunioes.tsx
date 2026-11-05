@@ -54,7 +54,7 @@ function ReunioesPage() {
           { key: "titulo", label: "Reunião", render: (r) => <span className="font-semibold">{r.titulo}</span> },
           { key: "data", label: "Data", text: (r) => fmtDateTime(r.data) },
           { key: "local", label: "Local", text: (r) => r.local ?? "" },
-          ...(isCongLeader ? [{ key: "minha", label: "Minha presença", text: (r: any) => statusLabel(myStatus(r.id)), render: (r: any) => <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${statusClass(myStatus(r.id))}`}>{statusLabel(myStatus(r.id))}</span> }] : [{ key: "pres", label: "Presentes", text: (r) => `${(r.presencas ?? []).filter((p: { status: string }) => p.status === "presente").length} / ${(r.presencas ?? []).length}` }]),
+          ...(isCongLeader ? [{ key: "minha", label: "Minha presença", text: (r: any) => statusLabel(myStatus(r.id)), render: (r: any) => <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${statusClass(myStatus(r.id))}`}>{statusLabel(myStatus(r.id))}</span> }] : [{ key: "pres", label: "Presentes", text: (r: any) => `${(r.presencas ?? []).filter((p: { status: string }) => p.status === "presente").length} / ${(r.presencas ?? []).length}` }]),
         ]}
       />
       {isCongLeader ? (
