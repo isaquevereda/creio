@@ -34,13 +34,16 @@ function AuthPage() {
       if (error) toast.error("E-mail ou senha inválidos");
       else navigate({ to: "/dashboard" });
     } else {
-      const { error } = await supabase.auth.signUp({
+      const { data, error } = await supabase.auth.signUp({
         email, password, options: { emailRedirectTo: window.location.origin, data: { nome } },
       });
       if (error) toast.error(error.message);
       else {
-        toast.success("Conta criada! Confirme seu e-mail para entrar.");
-        setMode("in");
+        if (data.session) navigate({ to: "/dashboard" });
+        else {
+          toast.success("Conta criada! Agora é só entrar.");
+          setMode("in");
+        }
       }
     }
     setBusy(false);
