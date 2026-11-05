@@ -1,11 +1,15 @@
+import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { createUserAccount } from "@/lib/users.functions";
+import { Button } from "@/components/ui/button";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useList, useSave } from "@/lib/data";
 import { useAuth, type Role } from "@/lib/auth";
 import { ROLES, fmtDateTime } from "@/lib/constants";
-import { DataTable, PageHeader, Panel, Pill, Empty } from "@/components/app/ui-kit";
+import { DataTable, EntityDialog, PageHeader, Panel, Pill, Empty } from "@/components/app/ui-kit";
 
 export const Route = createFileRoute("/_authenticated/usuarios")({
   head: () => ({ meta: [{ title: "Usuários e auditoria — Gestão CREIO" }, { name: "description", content: "Níveis de acesso e histórico de alterações." }] }),
@@ -38,6 +42,9 @@ function UsersPage() {
     if (uid === user?.id) refresh();
   };
   const qc = useQueryClient();
+  const createFn = useServerFn(createUserAccount);
+  const [novo, setNovo] = useState(false);
+  const [busy, setBusy] = useState(false);
 
   if (!has("admin", "coord_geral")) return <Empty>Acesso restrito.</Empty>;
 
@@ -55,7 +62,27 @@ function UsersPage() {
 
   return (
     <>
-      <PageHeader title="Usuários e auditoria" subtitle="Níveis de acesso por usuário e registro de alterações" />
+      <PageHeader title="Usuários e auditoria" subtitle="Níveis de acesso por usuário e registro de alterações" actions={isAdmin && <Button onClick={() => setNovo(true)}>Novo usuário</Button>} />
+      <EntityDialog open={novo} onOpenChange={setNovo} title="Cadastrar usuário" saving={busy} initial={{ role: "lider_cong" }}
+        fields={[
+          { name: "nome", label: "Nome completo", required: true, full: true },
+          { name: "email", label: "E-mail", required: true },
+          { name: "senha", label: "Senha inicial (mín. 6)", required: true },
+          { name: "role", label: "Perfil de acesso", type: "select", options: ROLES, required: true },
+        ]}
+        onSubmit={async (v) => {
+          setBusy(true);
+          try {
+            await createFn({ data: v as never });
+            toast.success("Usuário cadastrado. Envie o e-mail e a senha para a pessoa.");
+            qc.invalidateQueries();
+            setNovo(false);
+          } catch (e) {
+            toast.error(e instanceof Error ? e.message : "Erro ao cadastrar");
+          } finally {
+            setBusy(false);
+          }
+        }} />
       <Panel title="Usuários e níveis de acesso" className="mb-6">
         {!isAdmin && <p className="mb-3 text-sm text-muted-foreground">Somente o administrador geral pode alterar permissões.</p>}
         <div className="overflow-x-auto">
@@ -106,7 +133,7 @@ function UsersPage() {
             </tbody>
           </table>
         </div>
-        <p className="mt-3 text-xs text-muted-foreground">Líderes de congregação veem somente a congregação vinculada (marque o perfil “Líder de congregação” e escolha a igreja e o cadastro de líder dele). Coordenadores setoriais veem apenas as congregações vinculadas ao seu cadastro no organograma. Novos usuários se cadastram na tela de login e aguardam liberação aqui.</p>
+        <p className="mt-3 text-xs text-muted-foreground">Líderes de congregação veem somente a congregação vinculada (marque o perfil “Líder de congregação” e escolha a igreja e o cadastro de líder dele). Coordenadores setoriais veem apenas as congregações vinculadas ao seu cadastro no organograma. Somente o administrador cadastra novos usuários pelo botão “Novo usuário”.</p>
       </Panel>
       <h2 className="mb-3 text-lg font-bold">Histórico de alterações</h2>
       <DataTable rows={(audit.data ?? []) as any[]} exportTitle="Auditoria"
