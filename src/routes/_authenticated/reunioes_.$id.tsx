@@ -35,7 +35,7 @@ function ReuniaoPage() {
   };
 
   const setStatus = (p: Record<string, any>, status: string) => {
-    if (status === "justificada" || status === "nao_justificada" || status === "ausente") {
+    if (status === "justificada" || status === "nao_justificada") {
       setJust({ ...p, status, data_justificativa: p.data_justificativa ?? new Date().toISOString().slice(0, 10), registrado_por: p.registrado_por ?? user?.email });
     } else save.mutate({ id: p.id, status });
   };
@@ -65,7 +65,9 @@ function ReuniaoPage() {
                     {p.justificativa && <p className="text-xs">Motivo: {p.justificativa} · {fmtDate(p.data_justificativa)} · por {p.registrado_por}</p>}
                   </div>
                   {isGeneral ? (
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Button size="sm" variant={p.status === "presente" ? "default" : "outline"} onClick={() => setStatus(p, "presente")}>Presente</Button>
+                      <Button size="sm" variant={p.status === "ausente" ? "destructive" : "outline"} onClick={() => setStatus(p, "ausente")}>Ausente</Button>
                       <select className="h-8 rounded-md border border-input bg-background px-2 text-sm" value={p.status} onChange={(e) => setStatus(p, e.target.value)}>
                         {STATUS_PRESENCA.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
                       </select>
