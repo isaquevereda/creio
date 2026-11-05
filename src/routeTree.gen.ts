@@ -12,10 +12,19 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AuthenticatedAdolescentesRouteImport } from './routes/_authenticated/adolescentes'
+import { Route as AuthenticatedCalendarioRouteImport } from './routes/_authenticated/calendario'
 import { Route as AuthenticatedCongregacoesRouteImport } from './routes/_authenticated/congregacoes'
+import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedFinanceiroRouteImport } from './routes/_authenticated/financeiro'
 import { Route as AuthenticatedLideresRouteImport } from './routes/_authenticated/lideres'
+import { Route as AuthenticatedOrganogramaRouteImport } from './routes/_authenticated/organograma'
+import { Route as AuthenticatedRelatoriosRouteImport } from './routes/_authenticated/relatorios'
+import { Route as AuthenticatedReunioesRouteImport } from './routes/_authenticated/reunioes'
+import { Route as AuthenticatedUsuariosRouteImport } from './routes/_authenticated/usuarios'
 import { Route as AuthenticatedCongregacoesIdRouteImport } from './routes/_authenticated/congregacoes_.$id'
 import { Route as AuthenticatedLideresIdRouteImport } from './routes/_authenticated/lideres_.$id'
+import { Route as AuthenticatedReunioesIdRouteImport } from './routes/_authenticated/reunioes_.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -31,15 +40,57 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAdolescentesRoute =
+  AuthenticatedAdolescentesRouteImport.update({
+    id: '/adolescentes',
+    path: '/adolescentes',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedCalendarioRoute = AuthenticatedCalendarioRouteImport.update({
+  id: '/calendario',
+  path: '/calendario',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedCongregacoesRoute =
   AuthenticatedCongregacoesRouteImport.update({
     id: '/congregacoes',
     path: '/congregacoes',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedFinanceiroRoute = AuthenticatedFinanceiroRouteImport.update({
+  id: '/financeiro',
+  path: '/financeiro',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedLideresRoute = AuthenticatedLideresRouteImport.update({
   id: '/lideres',
   path: '/lideres',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedOrganogramaRoute =
+  AuthenticatedOrganogramaRouteImport.update({
+    id: '/organograma',
+    path: '/organograma',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedRelatoriosRoute = AuthenticatedRelatoriosRouteImport.update({
+  id: '/relatorios',
+  path: '/relatorios',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedReunioesRoute = AuthenticatedReunioesRouteImport.update({
+  id: '/reunioes',
+  path: '/reunioes',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedUsuariosRoute = AuthenticatedUsuariosRouteImport.update({
+  id: '/usuarios',
+  path: '/usuarios',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedCongregacoesIdRoute =
@@ -53,59 +104,118 @@ const AuthenticatedLideresIdRoute = AuthenticatedLideresIdRouteImport.update({
   path: '/lideres/$id',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedReunioesIdRoute = AuthenticatedReunioesIdRouteImport.update({
+  id: '/reunioes_/$id',
+  path: '/reunioes/$id',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/adolescentes': typeof AuthenticatedAdolescentesRoute
+  '/calendario': typeof AuthenticatedCalendarioRoute
   '/congregacoes': typeof AuthenticatedCongregacoesRoute
+  '/dashboard': typeof AuthenticatedDashboardRoute
+  '/financeiro': typeof AuthenticatedFinanceiroRoute
   '/lideres': typeof AuthenticatedLideresRoute
+  '/organograma': typeof AuthenticatedOrganogramaRoute
+  '/relatorios': typeof AuthenticatedRelatoriosRoute
+  '/reunioes': typeof AuthenticatedReunioesRoute
+  '/usuarios': typeof AuthenticatedUsuariosRoute
   '/congregacoes/$id': typeof AuthenticatedCongregacoesIdRoute
   '/lideres/$id': typeof AuthenticatedLideresIdRoute
+  '/reunioes/$id': typeof AuthenticatedReunioesIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/adolescentes': typeof AuthenticatedAdolescentesRoute
+  '/calendario': typeof AuthenticatedCalendarioRoute
   '/congregacoes': typeof AuthenticatedCongregacoesRoute
+  '/dashboard': typeof AuthenticatedDashboardRoute
+  '/financeiro': typeof AuthenticatedFinanceiroRoute
   '/lideres': typeof AuthenticatedLideresRoute
+  '/organograma': typeof AuthenticatedOrganogramaRoute
+  '/relatorios': typeof AuthenticatedRelatoriosRoute
+  '/reunioes': typeof AuthenticatedReunioesRoute
+  '/usuarios': typeof AuthenticatedUsuariosRoute
   '/congregacoes/$id': typeof AuthenticatedCongregacoesIdRoute
   '/lideres/$id': typeof AuthenticatedLideresIdRoute
+  '/reunioes/$id': typeof AuthenticatedReunioesIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/_authenticated/adolescentes': typeof AuthenticatedAdolescentesRoute
+  '/_authenticated/calendario': typeof AuthenticatedCalendarioRoute
   '/_authenticated/congregacoes': typeof AuthenticatedCongregacoesRoute
+  '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/financeiro': typeof AuthenticatedFinanceiroRoute
   '/_authenticated/lideres': typeof AuthenticatedLideresRoute
+  '/_authenticated/organograma': typeof AuthenticatedOrganogramaRoute
+  '/_authenticated/relatorios': typeof AuthenticatedRelatoriosRoute
+  '/_authenticated/reunioes': typeof AuthenticatedReunioesRoute
+  '/_authenticated/usuarios': typeof AuthenticatedUsuariosRoute
   '/_authenticated/congregacoes_/$id': typeof AuthenticatedCongregacoesIdRoute
   '/_authenticated/lideres_/$id': typeof AuthenticatedLideresIdRoute
+  '/_authenticated/reunioes_/$id': typeof AuthenticatedReunioesIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/auth'
+    | '/adolescentes'
+    | '/calendario'
     | '/congregacoes'
+    | '/dashboard'
+    | '/financeiro'
     | '/lideres'
+    | '/organograma'
+    | '/relatorios'
+    | '/reunioes'
+    | '/usuarios'
     | '/congregacoes/$id'
     | '/lideres/$id'
+    | '/reunioes/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/auth'
+    | '/adolescentes'
+    | '/calendario'
     | '/congregacoes'
+    | '/dashboard'
+    | '/financeiro'
     | '/lideres'
+    | '/organograma'
+    | '/relatorios'
+    | '/reunioes'
+    | '/usuarios'
     | '/congregacoes/$id'
     | '/lideres/$id'
+    | '/reunioes/$id'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/_authenticated/adolescentes'
+    | '/_authenticated/calendario'
     | '/_authenticated/congregacoes'
+    | '/_authenticated/dashboard'
+    | '/_authenticated/financeiro'
     | '/_authenticated/lideres'
+    | '/_authenticated/organograma'
+    | '/_authenticated/relatorios'
+    | '/_authenticated/reunioes'
+    | '/_authenticated/usuarios'
     | '/_authenticated/congregacoes_/$id'
     | '/_authenticated/lideres_/$id'
+    | '/_authenticated/reunioes_/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -137,6 +247,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/adolescentes': {
+      id: '/_authenticated/adolescentes'
+      path: '/adolescentes'
+      fullPath: '/adolescentes'
+      preLoaderRoute: typeof AuthenticatedAdolescentesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/calendario': {
+      id: '/_authenticated/calendario'
+      path: '/calendario'
+      fullPath: '/calendario'
+      preLoaderRoute: typeof AuthenticatedCalendarioRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/congregacoes': {
       id: '/_authenticated/congregacoes'
       path: '/congregacoes'
@@ -144,11 +268,53 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCongregacoesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/dashboard': {
+      id: '/_authenticated/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof AuthenticatedDashboardRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/financeiro': {
+      id: '/_authenticated/financeiro'
+      path: '/financeiro'
+      fullPath: '/financeiro'
+      preLoaderRoute: typeof AuthenticatedFinanceiroRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/lideres': {
       id: '/_authenticated/lideres'
       path: '/lideres'
       fullPath: '/lideres'
       preLoaderRoute: typeof AuthenticatedLideresRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/organograma': {
+      id: '/_authenticated/organograma'
+      path: '/organograma'
+      fullPath: '/organograma'
+      preLoaderRoute: typeof AuthenticatedOrganogramaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/relatorios': {
+      id: '/_authenticated/relatorios'
+      path: '/relatorios'
+      fullPath: '/relatorios'
+      preLoaderRoute: typeof AuthenticatedRelatoriosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/reunioes': {
+      id: '/_authenticated/reunioes'
+      path: '/reunioes'
+      fullPath: '/reunioes'
+      preLoaderRoute: typeof AuthenticatedReunioesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/usuarios': {
+      id: '/_authenticated/usuarios'
+      path: '/usuarios'
+      fullPath: '/usuarios'
+      preLoaderRoute: typeof AuthenticatedUsuariosRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/congregacoes_/$id': {
@@ -165,21 +331,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedLideresIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/reunioes_/$id': {
+      id: '/_authenticated/reunioes_/$id'
+      path: '/reunioes/$id'
+      fullPath: '/reunioes/$id'
+      preLoaderRoute: typeof AuthenticatedReunioesIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAdolescentesRoute: typeof AuthenticatedAdolescentesRoute
+  AuthenticatedCalendarioRoute: typeof AuthenticatedCalendarioRoute
   AuthenticatedCongregacoesRoute: typeof AuthenticatedCongregacoesRoute
+  AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedFinanceiroRoute: typeof AuthenticatedFinanceiroRoute
   AuthenticatedLideresRoute: typeof AuthenticatedLideresRoute
+  AuthenticatedOrganogramaRoute: typeof AuthenticatedOrganogramaRoute
+  AuthenticatedRelatoriosRoute: typeof AuthenticatedRelatoriosRoute
+  AuthenticatedReunioesRoute: typeof AuthenticatedReunioesRoute
+  AuthenticatedUsuariosRoute: typeof AuthenticatedUsuariosRoute
   AuthenticatedCongregacoesIdRoute: typeof AuthenticatedCongregacoesIdRoute
   AuthenticatedLideresIdRoute: typeof AuthenticatedLideresIdRoute
+  AuthenticatedReunioesIdRoute: typeof AuthenticatedReunioesIdRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAdolescentesRoute: AuthenticatedAdolescentesRoute,
+  AuthenticatedCalendarioRoute: AuthenticatedCalendarioRoute,
   AuthenticatedCongregacoesRoute: AuthenticatedCongregacoesRoute,
+  AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedFinanceiroRoute: AuthenticatedFinanceiroRoute,
   AuthenticatedLideresRoute: AuthenticatedLideresRoute,
+  AuthenticatedOrganogramaRoute: AuthenticatedOrganogramaRoute,
+  AuthenticatedRelatoriosRoute: AuthenticatedRelatoriosRoute,
+  AuthenticatedReunioesRoute: AuthenticatedReunioesRoute,
+  AuthenticatedUsuariosRoute: AuthenticatedUsuariosRoute,
   AuthenticatedCongregacoesIdRoute: AuthenticatedCongregacoesIdRoute,
   AuthenticatedLideresIdRoute: AuthenticatedLideresIdRoute,
+  AuthenticatedReunioesIdRoute: AuthenticatedReunioesIdRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
