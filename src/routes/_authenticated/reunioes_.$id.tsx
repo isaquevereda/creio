@@ -14,7 +14,7 @@ export const Route = createFileRoute("/_authenticated/reunioes_/$id")({
 
 function ReuniaoPage() {
   const { id } = Route.useParams();
-  const { user, isGeneral } = useAuth();
+  const { user, isGeneral, liderId } = useAuth();
   const reunioes = useList("reunioes");
   const lideres = useList("lideres", "id,nome,status,congregacoes(nome)", "nome", true);
   const presencas = useList("presencas");
@@ -71,6 +71,11 @@ function ReuniaoPage() {
                       </select>
                       <button className="text-xs text-destructive hover:underline" onClick={() => del.mutate(p.id)}>Remover</button>
                     </div>
+                  ) : p.lider_id === liderId ? (
+                    <div className="flex items-center gap-2">
+                      <Pill tone={toneOf(STATUS_PRESENCA, p.status)}>{labelOf(STATUS_PRESENCA, p.status)}</Pill>
+                      <Button size="sm" variant="outline" onClick={() => setJust({ id: p.id, status: "justificada", justificativa: p.justificativa, data_justificativa: new Date().toISOString().slice(0, 10), registrado_por: user?.email })}>Justificar falta</Button>
+                    </div>
                   ) : <Pill tone={toneOf(STATUS_PRESENCA, p.status)}>{labelOf(STATUS_PRESENCA, p.status)}</Pill>}
                 </li>
               );
@@ -80,13 +85,13 @@ function ReuniaoPage() {
       </div>
       <EntityDialog open={!!just} onOpenChange={(o) => !o && setJust(null)} title="Registrar falta / justificativa"
         fields={[
-          { name: "status", label: "Classificação", type: "select", options: STATUS_PRESENCA, required: true },
+          ...(isGeneral ? [{ name: "status", label: "Classificação", type: "select" as const, options: STATUS_PRESENCA, required: true }] : []),
           { name: "data_justificativa", label: "Data da justificativa", type: "date" },
           { name: "registrado_por", label: "Registrado por" },
           { name: "justificativa", label: "Motivo", type: "textarea" },
         ]}
         initial={just} saving={save.isPending}
-        onSubmit={async (v) => { await save.mutateAsync(v); setJust(null); }} />
+        onSubmit={async (v) => { await save.mutateAsync(isGeneral ? v : { ...v, id: just?.id, status: "justificada" }); setJust(null); }} />
     </>
   );
 }

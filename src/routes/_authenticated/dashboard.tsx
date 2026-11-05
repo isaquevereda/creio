@@ -17,8 +17,9 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
 const PIE = ["var(--chart-3)", "var(--chart-4)", "var(--chart-2)"];
 
 function Dashboard() {
-  const { roles, loading } = useAuth();
+  const { roles, loading, isCongLeader } = useAuth();
   if (loading) return null;
+  if (isCongLeader) return <Navigate to="/minha-congregacao" replace />;
   if (roles.length > 0 && roles.every((r) => r === "colaborador")) return <Navigate to="/lideres" replace />;
   return <DashboardFull />;
 }
@@ -32,7 +33,7 @@ function DashboardFull() {
   const reunioes = useList("reunioes", "id,titulo,data,local", "data", true);
   const atividades = useList("atividades", "*, congregacoes(nome)", "data", true);
   const contagens = useList("contagens", "congregacao_id,data,quantidade", "data", true);
-  const movs = useList("movimentos", "tipo,data,valor,situacao");
+  const movs = useList("movimentos", "tipo,data,valor,situacao,congregacao_id");
 
   const L = lideres.data ?? [];
   const C = congs.data ?? [];
@@ -44,8 +45,9 @@ function DashboardFull() {
   const proxReunioes = (reunioes.data ?? []).filter((r) => new Date(r.data) >= now).slice(0, 5);
   const proxEventos = expandOccurrences(atividades.data ?? [], now, new Date(Date.now() + 60 * 86400000)).filter((a) => a.tipo !== "culto" && a.tipo !== "ensaio").slice(0, 6);
   const ultimas = (atividades.data ?? []).filter((a) => a.realizada || (a.recorrencia === "nenhuma" && new Date(a.data) < now)).sort((a, b) => b.data.localeCompare(a.data)).slice(0, 5);
-  const fin = financeSummary(movs.data ?? []);
-  const flow = cashflow(movs.data ?? []);
+  const geral = (movs.data ?? []).filter((m) => !m.congregacao_id);
+  const fin = financeSummary(geral);
+  const flow = cashflow(geral);
   const evo = monthlyEvolution(contagens.data ?? [], 6);
   const statusData = STATUS_LIDER.map((s) => ({ name: s.label, value: L.filter((l) => l.status === s.value).length }));
 
@@ -64,7 +66,7 @@ function DashboardFull() {
       {canFinance && (
         <div className="mb-6 grid gap-4 lg:grid-cols-4">
           <div className="rounded-xl bg-brand p-5 text-primary-foreground shadow-card">
-            <p className="flex items-center gap-2 text-xs uppercase tracking-wide text-primary-foreground/70"><Wallet className="size-4" /> Saldo em caixa</p>
+            <p className="flex items-center gap-2 text-xs uppercase tracking-wide text-primary-foreground/70"><Wallet className="size-4" /> Caixa geral do CREIO</p>
             <p className="mt-2 font-display text-3xl font-bold">{brl(fin.saldo)}</p>
             <p className="mt-1 text-xs text-primary-foreground/70">Resultado do mês: {brl(fin.resultado)}</p>
           </div>

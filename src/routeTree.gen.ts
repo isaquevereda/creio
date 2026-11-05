@@ -18,6 +18,7 @@ import { Route as AuthenticatedCongregacoesRouteImport } from './routes/_authent
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedFinanceiroRouteImport } from './routes/_authenticated/financeiro'
 import { Route as AuthenticatedLideresRouteImport } from './routes/_authenticated/lideres'
+import { Route as AuthenticatedMinhaCongregacaoRouteImport } from './routes/_authenticated/minha-congregacao'
 import { Route as AuthenticatedOrganogramaRouteImport } from './routes/_authenticated/organograma'
 import { Route as AuthenticatedRelatoriosRouteImport } from './routes/_authenticated/relatorios'
 import { Route as AuthenticatedReunioesRouteImport } from './routes/_authenticated/reunioes'
@@ -72,6 +73,12 @@ const AuthenticatedLideresRoute = AuthenticatedLideresRouteImport.update({
   path: '/lideres',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedMinhaCongregacaoRoute =
+  AuthenticatedMinhaCongregacaoRouteImport.update({
+    id: '/minha-congregacao',
+    path: '/minha-congregacao',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedOrganogramaRoute =
   AuthenticatedOrganogramaRouteImport.update({
     id: '/organograma',
@@ -119,6 +126,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/financeiro': typeof AuthenticatedFinanceiroRoute
   '/lideres': typeof AuthenticatedLideresRoute
+  '/minha-congregacao': typeof AuthenticatedMinhaCongregacaoRoute
   '/organograma': typeof AuthenticatedOrganogramaRoute
   '/relatorios': typeof AuthenticatedRelatoriosRoute
   '/reunioes': typeof AuthenticatedReunioesRoute
@@ -136,6 +144,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/financeiro': typeof AuthenticatedFinanceiroRoute
   '/lideres': typeof AuthenticatedLideresRoute
+  '/minha-congregacao': typeof AuthenticatedMinhaCongregacaoRoute
   '/organograma': typeof AuthenticatedOrganogramaRoute
   '/relatorios': typeof AuthenticatedRelatoriosRoute
   '/reunioes': typeof AuthenticatedReunioesRoute
@@ -155,6 +164,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/financeiro': typeof AuthenticatedFinanceiroRoute
   '/_authenticated/lideres': typeof AuthenticatedLideresRoute
+  '/_authenticated/minha-congregacao': typeof AuthenticatedMinhaCongregacaoRoute
   '/_authenticated/organograma': typeof AuthenticatedOrganogramaRoute
   '/_authenticated/relatorios': typeof AuthenticatedRelatoriosRoute
   '/_authenticated/reunioes': typeof AuthenticatedReunioesRoute
@@ -174,6 +184,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/financeiro'
     | '/lideres'
+    | '/minha-congregacao'
     | '/organograma'
     | '/relatorios'
     | '/reunioes'
@@ -191,6 +202,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/financeiro'
     | '/lideres'
+    | '/minha-congregacao'
     | '/organograma'
     | '/relatorios'
     | '/reunioes'
@@ -209,6 +221,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard'
     | '/_authenticated/financeiro'
     | '/_authenticated/lideres'
+    | '/_authenticated/minha-congregacao'
     | '/_authenticated/organograma'
     | '/_authenticated/relatorios'
     | '/_authenticated/reunioes'
@@ -289,6 +302,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedLideresRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/minha-congregacao': {
+      id: '/_authenticated/minha-congregacao'
+      path: '/minha-congregacao'
+      fullPath: '/minha-congregacao'
+      preLoaderRoute: typeof AuthenticatedMinhaCongregacaoRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/organograma': {
       id: '/_authenticated/organograma'
       path: '/organograma'
@@ -348,6 +368,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedFinanceiroRoute: typeof AuthenticatedFinanceiroRoute
   AuthenticatedLideresRoute: typeof AuthenticatedLideresRoute
+  AuthenticatedMinhaCongregacaoRoute: typeof AuthenticatedMinhaCongregacaoRoute
   AuthenticatedOrganogramaRoute: typeof AuthenticatedOrganogramaRoute
   AuthenticatedRelatoriosRoute: typeof AuthenticatedRelatoriosRoute
   AuthenticatedReunioesRoute: typeof AuthenticatedReunioesRoute
@@ -364,6 +385,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedFinanceiroRoute: AuthenticatedFinanceiroRoute,
   AuthenticatedLideresRoute: AuthenticatedLideresRoute,
+  AuthenticatedMinhaCongregacaoRoute: AuthenticatedMinhaCongregacaoRoute,
   AuthenticatedOrganogramaRoute: AuthenticatedOrganogramaRoute,
   AuthenticatedRelatoriosRoute: AuthenticatedRelatoriosRoute,
   AuthenticatedReunioesRoute: AuthenticatedReunioesRoute,

@@ -17,6 +17,7 @@ export type Database = {
       acoes_financeiras: {
         Row: {
           arrecadado: number
+          congregacao_id: string | null
           created_at: string
           created_by: string | null
           data_prevista: string | null
@@ -29,6 +30,7 @@ export type Database = {
         }
         Insert: {
           arrecadado?: number
+          congregacao_id?: string | null
           created_at?: string
           created_by?: string | null
           data_prevista?: string | null
@@ -41,6 +43,7 @@ export type Database = {
         }
         Update: {
           arrecadado?: number
+          congregacao_id?: string | null
           created_at?: string
           created_by?: string | null
           data_prevista?: string | null
@@ -51,7 +54,15 @@ export type Database = {
           observacoes?: string | null
           responsavel?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "acoes_financeiras_congregacao_id_fkey"
+            columns: ["congregacao_id"]
+            isOneToOne: false
+            referencedRelation: "congregacoes"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       adolescentes: {
         Row: {
@@ -456,6 +467,7 @@ export type Database = {
         Row: {
           categoria: string | null
           comprovante_path: string | null
+          congregacao_id: string | null
           created_at: string
           created_by: string | null
           data: string
@@ -471,6 +483,7 @@ export type Database = {
         Insert: {
           categoria?: string | null
           comprovante_path?: string | null
+          congregacao_id?: string | null
           created_at?: string
           created_by?: string | null
           data?: string
@@ -486,6 +499,7 @@ export type Database = {
         Update: {
           categoria?: string | null
           comprovante_path?: string | null
+          congregacao_id?: string | null
           created_at?: string
           created_by?: string | null
           data?: string
@@ -498,7 +512,15 @@ export type Database = {
           tipo?: string
           valor?: number
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "movimentos_congregacao_id_fkey"
+            columns: ["congregacao_id"]
+            isOneToOne: false
+            referencedRelation: "congregacoes"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       presencas: {
         Row: {
@@ -617,6 +639,49 @@ export type Database = {
         }
         Relationships: []
       }
+      vinculos_congregacao: {
+        Row: {
+          congregacao_id: string
+          created_at: string
+          lider_id: string | null
+          user_id: string
+        }
+        Insert: {
+          congregacao_id: string
+          created_at?: string
+          lider_id?: string | null
+          user_id: string
+        }
+        Update: {
+          congregacao_id?: string
+          created_at?: string
+          lider_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vinculos_congregacao_congregacao_id_fkey"
+            columns: ["congregacao_id"]
+            isOneToOne: false
+            referencedRelation: "congregacoes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vinculos_congregacao_lider_id_fkey"
+            columns: ["lider_id"]
+            isOneToOne: false
+            referencedRelation: "lideres"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vinculos_congregacao_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -640,7 +705,10 @@ export type Database = {
         Returns: boolean
       }
       is_general: { Args: { _u: string }; Returns: boolean }
+      is_sector: { Args: { _u: string }; Returns: boolean }
       is_staff: { Args: { _u: string }; Returns: boolean }
+      my_cong: { Args: { _u: string }; Returns: string }
+      my_lider: { Args: { _u: string }; Returns: string }
     }
     Enums: {
       app_role:
@@ -651,6 +719,7 @@ export type Database = {
         | "tesouraria"
         | "equipe"
         | "colaborador"
+        | "lider_cong"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -786,6 +855,7 @@ export const Constants = {
         "tesouraria",
         "equipe",
         "colaborador",
+        "lider_cong",
       ],
     },
   },

@@ -34,3 +34,5 @@ use the editor.
 - Data access goes through `src/lib/data.ts` (useList/useSave/useRemove + realtime invalidation); permissions are enforced by RLS helper functions (is_general, can_finance, can_see_cong), never only in UI.
 - Business rules (finance totals, contact alerts, frequency, recurrences) live in pure functions in `src/lib/` and are covered by `src/test/rules.test.ts`.
 - tsconfig drops exactOptionalPropertyTypes / noPropertyAccessFromIndexSignature / noUncheckedIndexedAccess to keep dynamic Supabase rows ergonomic.
+- Two environments: users whose only role is `lider_cong` are bound to one church via `vinculos_congregacao` (admin-managed) and land on `/minha-congregacao`; RLS uses `my_cong`/`my_lider`/`is_sector` so isolation never depends on UI.
+- Finance rows carry `congregacao_id` (null = CREIO general cash); church receipts upload under `cong/<id>/` so storage RLS can scope them.

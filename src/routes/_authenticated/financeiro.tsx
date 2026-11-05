@@ -38,9 +38,17 @@ const acaoFields: Field[] = [
 ];
 
 function FinPage() {
-  const { canFinance } = useAuth();
-  const movs = useList("movimentos", "*", "data", false);
-  const acoes = useList("acoes_financeiras", "*", "data_prevista", true);
+  const { canFinance, isCongLeader, congId } = useAuth();
+  const movsAll = useList("movimentos", "*", "data", false);
+  const acoesAll = useList("acoes_financeiras", "*", "data_prevista", true);
+  const congs = useList("congregacoes", "id,nome", "nome", true);
+  // caixa: "geral" (CREIO), "todos" (consolidado) ou id da congregação
+  const [caixa, setCaixa] = useState<string>("geral");
+  const box = isCongLeader ? congId ?? "" : caixa;
+  const inBox = (r: any) => (box === "todos" ? true : box === "geral" ? !r.congregacao_id : r.congregacao_id === box);
+  const movs = { data: (movsAll.data ?? []).filter(inBox) };
+  const acoes = { data: (acoesAll.data ?? []).filter(inBox) };
+  const boxCong = box === "geral" || box === "todos" ? null : box;
   const save = useSave("movimentos", "Movimentação salva");
   const del = useRemove("movimentos");
   const saveA = useSave("acoes_financeiras", "Ação salva");
@@ -48,7 +56,7 @@ function FinPage() {
   const [edit, setEdit] = useState<Record<string, unknown> | null>(null);
   const [aEdit, setAEdit] = useState<Record<string, unknown> | null>(null);
 
-  if (!canFinance) return <Empty>Você não tem acesso ao módulo financeiro.</Empty>;
+  if (!canFinance && !isCongLeader) return <Empty>Você não tem acesso ao módulo financeiro.</Empty>;
   const all = movs.data ?? [];
   const s = financeSummary(all);
   const flow = cashflow(all);
@@ -70,10 +78,24 @@ function FinPage() {
     ) },
   ];
 
+  const congName = (cid: string) => (congs.data ?? []).find((c) => c.id === cid)?.nome ?? "Congregação";
+  const porCong = (congs.data ?? []).map((c) => ({ id: c.id, nome: c.nome, ...financeSummary((movsAll.data ?? []).filter((m) => m.congregacao_id === c.id)) }));
+  const title = isCongLeader ? `Financeiro — ${congName(box)}` : box === "todos" ? "Consolidado financeiro do setor" : box === "geral" ? "Caixa geral do CREIO" : `Caixa — ${congName(box)}`;
+
   return (
     <>
-      <PageHeader title="Gestão financeira" subtitle="Caixa do CREIO, previsões e ações de arrecadação"
-        actions={<>
+      {!isCongLeader && (
+        <div className="mb-4 flex flex-wrap items-center gap-2">
+          <span className="text-sm text-muted-foreground">Caixa:</span>
+          <select aria-label="Selecionar caixa" className="h-9 rounded-md border border-input bg-background px-3 text-sm" value={caixa} onChange={(e) => setCaixa(e.target.value)}>
+            <option value="todos">Consolidado do setor</option>
+            <option value="geral">Caixa geral do CREIO</option>
+            {(congs.data ?? []).map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
+          </select>
+        </div>
+      )}
+      <PageHeader title={title} subtitle={isCongLeader ? "Caixa exclusivo da sua congregação" : "Previsões, movimentações e ações de arrecadação"}
+        actions={box !== "todos" && <>
           <Button onClick={() => setEdit({ tipo: "entrada", data: today, situacao: "realizado" })}><ArrowUpCircle /> Nova entrada</Button>
           <Button variant="outline" onClick={() => setEdit({ tipo: "saida", data: today, situacao: "realizado" })}><ArrowDownCircle /> Nova saída</Button>
         </>} />
@@ -87,6 +109,18 @@ function FinPage() {
         <Stat label="Saldo previsto" value={brl(s.saldoPrevisto)} hint="Saldo + a receber − a pagar" />
         <Stat label="Movimentações" value={all.length} />
       </div>
+      {box === "todos" && (
+        <Panel title="Saldo por caixa" className="mb-6">
+          <DataTable rows={[{ id: "geral", nome: "Caixa geral do CREIO", ...financeSummary((movsAll.data ?? []).filter((m) => !m.congregacao_id)) }, ...porCong]} exportTitle="Saldo por caixa"
+            cols={[
+              { key: "nome", label: "Caixa", render: (r: any) => <button className="font-medium text-primary hover:underline" onClick={() => setCaixa(r.id)}>{r.nome}</button>, text: (r: any) => r.nome },
+              { key: "saldo", label: "Saldo", text: (r: any) => brl(r.saldo) },
+              { key: "entMes", label: "Entradas no mês", text: (r: any) => brl(r.entMes) },
+              { key: "saiMes", label: "Saídas no mês", text: (r: any) => brl(r.saiMes) },
+              { key: "saldoPrevisto", label: "Saldo previsto", text: (r: any) => brl(r.saldoPrevisto) },
+            ]} />
+        </Panel>
+      )}
       <Panel title="Fluxo de caixa (6 meses)" className="mb-6">
         <div className="h-64"><ResponsiveContainer><BarChart data={flow}><CartesianGrid strokeDasharray="3 3" stroke="var(--border)" /><XAxis dataKey="mes" fontSize={11} /><YAxis fontSize={11} /><Tooltip formatter={(v) => brl(Number(v))} /><Legend /><Bar dataKey="entradas" name="Entradas" fill="var(--chart-3)" radius={[4, 4, 0, 0]} /><Bar dataKey="saidas" name="Saídas" fill="var(--chart-5)" radius={[4, 4, 0, 0]} /></BarChart></ResponsiveContainer></div>
       </Panel>
@@ -107,7 +141,7 @@ function FinPage() {
           </TabsContent>
         ))}
         <TabsContent value="acoes">
-          <div className="mb-3 flex justify-end"><Button onClick={() => setAEdit({})}><Target /> Nova ação</Button></div>
+          {box !== "todos" && <div className="mb-3 flex justify-end"><Button onClick={() => setAEdit({})}><Target /> Nova ação</Button></div>}
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {(acoes.data ?? []).map((a) => {
               const liq = Number(a.arrecadado) - Number(a.despesas);
@@ -140,12 +174,13 @@ function FinPage() {
       <EntityDialog open={!!edit} onOpenChange={(o) => !o && setEdit(null)} title={tipo === "entrada" ? "Entrada" : "Saída"} fields={movFields(tipo)} initial={edit} saving={save.isPending}
         onSubmit={async (v, files) => {
           const out: Record<string, unknown> = { ...v, tipo };
-          if (files.comprovante) out.comprovante_path = await uploadFile(files.comprovante, "comprovantes");
+          if (!v.id) out.congregacao_id = boxCong;
+          if (files.comprovante) out.comprovante_path = await uploadFile(files.comprovante, boxCong ? `cong/${boxCong}/comprovantes` : "comprovantes");
           await save.mutateAsync(out);
           setEdit(null);
         }} />
       <EntityDialog open={!!aEdit} onOpenChange={(o) => !o && setAEdit(null)} title="Ação de arrecadação" fields={acaoFields} initial={aEdit} saving={saveA.isPending}
-        onSubmit={async (v) => { await saveA.mutateAsync(v); setAEdit(null); }} />
+        onSubmit={async (v) => { await saveA.mutateAsync(v.id ? v : { ...v, congregacao_id: boxCong }); setAEdit(null); }} />
     </>
   );
 }

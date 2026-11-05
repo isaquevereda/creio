@@ -7,7 +7,7 @@ import {
 } from "@/lib/constants";
 import { expandOccurrences, frequency, lastContactByLeader } from "@/lib/metrics";
 import { exportExcel, exportPDF, type Col } from "@/lib/export";
-import { PageHeader } from "@/components/app/ui-kit";
+import { PageHeader, Empty } from "@/components/app/ui-kit";
 import { Button } from "@/components/ui/button";
 import { monthlyEvolution } from "./adolescentes";
 
@@ -19,6 +19,12 @@ export const Route = createFileRoute("/_authenticated/relatorios")({
 type Rep = { title: string; desc: string; cols: Col[]; rows: () => Record<string, unknown>[]; show: boolean };
 
 function RelPage() {
+  const { isCongLeader } = useAuth();
+  if (isCongLeader) return <Empty>Os relatórios gerais são exclusivos da liderança do setor.</Empty>;
+  return <RelPageInner />;
+}
+
+function RelPageInner() {
   const { canFinance, has } = useAuth();
   const cad = has("admin", "coord_geral", "coord_setorial", "secretaria");
   const lideres = useList("lideres", "*, congregacoes(nome)", "nome", true);

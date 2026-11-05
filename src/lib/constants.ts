@@ -9,6 +9,7 @@ export const ROLES: Opt[] = [
   { value: "tesouraria", label: "Tesouraria" },
   { value: "equipe", label: "Equipe interna" },
   { value: "colaborador", label: "Acesso limitado" },
+  { value: "lider_cong", label: "Líder de congregação" },
 ];
 
 export const STATUS_LIDER: Opt[] = [

@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 
-export type Role = "admin" | "coord_geral" | "coord_setorial" | "secretaria" | "tesouraria" | "equipe" | "colaborador";
+export type Role = "admin" | "coord_geral" | "coord_setorial" | "secretaria" | "tesouraria" | "equipe" | "colaborador" | "lider_cong";
 
 type AuthCtx = {
   user: User | null;
@@ -11,6 +11,10 @@ type AuthCtx = {
   has: (...r: Role[]) => boolean;
   isGeneral: boolean;
   canFinance: boolean;
+  /** Usuário exclusivamente líder de congregação (ambiente individual). */
+  isCongLeader: boolean;
+  congId: string | null;
+  liderId: string | null;
   refresh: () => Promise<void>;
 };
 
@@ -20,6 +24,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [roles, setRoles] = useState<Role[]>([]);
   const [loading, setLoading] = useState(true);
+  const [vinc, setVinc] = useState<{ congregacao_id: string; lider_id: string | null } | null>(null);
 
   const load = async () => {
     const { data } = await supabase.auth.getUser();
@@ -27,7 +32,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (data.user) {
       const { data: r } = await supabase.from("user_roles").select("role").eq("user_id", data.user.id);
       setRoles((r ?? []).map((x) => x.role as Role));
-    } else setRoles([]);
+      const { data: v } = await supabase.from("vinculos_congregacao").select("congregacao_id,lider_id").eq("user_id", data.user.id).maybeSingle();
+      setVinc(v ?? null);
+    } else {
+      setRoles([]);
+      setVinc(null);
+    }
     setLoading(false);
   };
 
@@ -49,6 +59,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         has,
         isGeneral: has("admin", "coord_geral", "secretaria"),
         canFinance: has("admin", "coord_geral", "tesouraria"),
+        isCongLeader: roles.length > 0 && roles.every((x) => x === "lider_cong"),
+        congId: vinc?.congregacao_id ?? null,
+        liderId: vinc?.lider_id ?? null,
         refresh: load,
       }}
     >

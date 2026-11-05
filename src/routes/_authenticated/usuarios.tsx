@@ -22,6 +22,21 @@ function UsersPage() {
   const equipe = useList("equipe", "id,nome,categoria,user_id", "nome", true);
   const audit = useList("auditoria" as never, "*", "created_at", false);
   const saveEq = useSave("equipe", "Vínculo atualizado");
+  const vinculos = useList("vinculos_congregacao", "*", "created_at", true);
+  const congs = useList("congregacoes", "id,nome", "nome", true);
+  const lideres = useList("lideres", "id,nome,congregacao_id", "nome", true);
+  const setVinculo = async (uid: string, congregacao_id: string, lider_id: string | null) => {
+    const { error } = congregacao_id
+      ? await supabase.from("vinculos_congregacao").upsert({ user_id: uid, congregacao_id, lider_id })
+      : await supabase.from("vinculos_congregacao").delete().eq("user_id", uid);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    toast.success("Congregação vinculada");
+    qc.invalidateQueries({ queryKey: ["vinculos_congregacao"] });
+    if (uid === user?.id) refresh();
+  };
   const qc = useQueryClient();
 
   if (!has("admin", "coord_geral")) return <Empty>Acesso restrito.</Empty>;
@@ -45,11 +60,12 @@ function UsersPage() {
         {!isAdmin && <p className="mb-3 text-sm text-muted-foreground">Somente o administrador geral pode alterar permissões.</p>}
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
-            <thead><tr className="border-b text-left text-xs uppercase text-muted-foreground"><th className="py-2 pr-4">Usuário</th>{ROLES.map((r) => <th key={r.value} className="px-2 py-2 text-center">{r.label}</th>)}<th className="px-2">Vínculo no organograma</th></tr></thead>
+            <thead><tr className="border-b text-left text-xs uppercase text-muted-foreground"><th className="py-2 pr-4">Usuário</th>{ROLES.map((r) => <th key={r.value} className="px-2 py-2 text-center">{r.label}</th>)}<th className="px-2">Vínculo no organograma</th><th className="px-2">Congregação (líder)</th></tr></thead>
             <tbody>
               {(profiles.data ?? []).map((p) => {
                 const mine = (roles.data ?? []).filter((r) => r.user_id === p.id).map((r) => r.role);
                 const linked = (equipe.data ?? []).find((e) => e.user_id === p.id);
+                const vin = (vinculos.data ?? []).find((v) => v.user_id === p.id);
                 return (
                   <tr key={p.id} className="border-b last:border-0">
                     <td className="py-3 pr-4"><p className="font-medium">{p.nome}</p><p className="text-xs text-muted-foreground">{p.email}</p></td>
@@ -68,13 +84,29 @@ function UsersPage() {
                         {(equipe.data ?? []).map((e) => <option key={e.id} value={e.id}>{e.nome}{e.categoria === "coordenacao" ? " (coord.)" : ""}</option>)}
                       </select>
                     </td>
+                    <td className="px-2">
+                      <div className="flex flex-col gap-1">
+                        <select aria-label="Congregação vinculada" disabled={!isAdmin} className="h-8 rounded-md border border-input bg-background px-2 text-xs" value={vin?.congregacao_id ?? ""}
+                          onChange={(e) => setVinculo(p.id, e.target.value, null)}>
+                          <option value="">— nenhuma —</option>
+                          {(congs.data ?? []).map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
+                        </select>
+                        {vin && (
+                          <select aria-label="Cadastro de líder" disabled={!isAdmin} className="h-8 rounded-md border border-input bg-background px-2 text-xs" value={vin.lider_id ?? ""}
+                            onChange={(e) => setVinculo(p.id, vin.congregacao_id, e.target.value || null)}>
+                            <option value="">— cadastro de líder —</option>
+                            {(lideres.data ?? []).filter((l) => l.congregacao_id === vin.congregacao_id).map((l) => <option key={l.id} value={l.id}>{l.nome}</option>)}
+                          </select>
+                        )}
+                      </div>
+                    </td>
                   </tr>
                 );
               })}
             </tbody>
           </table>
         </div>
-        <p className="mt-3 text-xs text-muted-foreground">Coordenadores setoriais veem apenas as congregações vinculadas ao seu cadastro no organograma. Novos usuários se cadastram na tela de login e aguardam liberação aqui.</p>
+        <p className="mt-3 text-xs text-muted-foreground">Líderes de congregação veem somente a congregação vinculada (marque o perfil “Líder de congregação” e escolha a igreja e o cadastro de líder dele). Coordenadores setoriais veem apenas as congregações vinculadas ao seu cadastro no organograma. Novos usuários se cadastram na tela de login e aguardam liberação aqui.</p>
       </Panel>
       <h2 className="mb-3 text-lg font-bold">Histórico de alterações</h2>
       <DataTable rows={(audit.data ?? []) as any[]} exportTitle="Auditoria"

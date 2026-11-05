@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import {
-  LayoutDashboard, Users, Church, CalendarCheck, Baby, Network, Wallet, CalendarDays, FileBarChart, ShieldCheck, LogOut, Menu, X,
+  LayoutDashboard, Home, Users, Church, CalendarCheck, Baby, Network, Wallet, CalendarDays, FileBarChart, ShieldCheck, LogOut, Menu, X,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth, type Role } from "@/lib/auth";
@@ -13,14 +13,16 @@ import { GlobalSearch } from "./GlobalSearch";
 
 type Item = { to: string; label: string; icon: typeof Users; roles?: Role[] };
 const STAFF: Role[] = ["admin", "coord_geral", "coord_setorial", "secretaria", "tesouraria", "equipe"];
+const LC: Role[] = ["lider_cong"];
 const NAV: Item[] = [
+  { to: "/minha-congregacao", label: "Minha congregação", icon: Home, roles: LC },
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard, roles: STAFF },
-  { to: "/lideres", label: "Líderes", icon: Users, roles: ["admin", "coord_geral", "coord_setorial", "secretaria", "colaborador"] },
-  { to: "/congregacoes", label: "Congregações", icon: Church, roles: ["admin", "coord_geral", "coord_setorial", "secretaria", "colaborador"] },
+  { to: "/lideres", label: "Líderes", icon: Users, roles: ["admin", "coord_geral", "coord_setorial", "secretaria", "colaborador", "lider_cong"] },
+  { to: "/congregacoes", label: "Congregações", icon: Church, roles: ["admin", "coord_geral", "coord_setorial", "secretaria", "colaborador", "lider_cong"] },
   { to: "/reunioes", label: "Reuniões e presença", icon: CalendarCheck },
-  { to: "/adolescentes", label: "Adolescentes", icon: Baby, roles: ["admin", "coord_geral", "coord_setorial", "secretaria", "colaborador"] },
+  { to: "/adolescentes", label: "Adolescentes", icon: Baby, roles: ["admin", "coord_geral", "coord_setorial", "secretaria", "colaborador", "lider_cong"] },
   { to: "/organograma", label: "Organograma e liderança", icon: Network },
-  { to: "/financeiro", label: "Financeiro", icon: Wallet, roles: ["admin", "coord_geral", "tesouraria"] },
+  { to: "/financeiro", label: "Financeiro", icon: Wallet, roles: ["admin", "coord_geral", "tesouraria", "lider_cong"] },
   { to: "/calendario", label: "Calendário", icon: CalendarDays },
   { to: "/relatorios", label: "Relatórios", icon: FileBarChart, roles: STAFF },
   { to: "/usuarios", label: "Usuários e auditoria", icon: ShieldCheck, roles: ["admin", "coord_geral"] },
@@ -28,11 +30,14 @@ const NAV: Item[] = [
 
 export function AppShell({ children }: { children: ReactNode }) {
   useRealtimeSync();
-  const { user, roles, has } = useAuth();
+  const { user, roles, has, isCongLeader, congId } = useAuth();
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
   const qc = useQueryClient();
-  const items = NAV.filter((i) => !i.roles || has(...i.roles));
+  const items = NAV.filter((i) => {
+    if (isCongLeader) return !i.roles || i.roles.includes("lider_cong");
+    return !i.roles || has(...i.roles.filter((r) => r !== "lider_cong"));
+  });
 
   const signOut = async () => {
     await qc.cancelQueries();
@@ -47,7 +52,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="grid size-10 place-items-center rounded-xl bg-sidebar-primary font-display text-lg font-black text-sidebar-primary-foreground">C</div>
         <div>
           <p className="font-display text-sm font-bold tracking-wide text-sidebar-accent-foreground">GESTÃO CREIO</p>
-          <p className="text-[11px] text-sidebar-foreground/70">Gestão setorial</p>
+          <p className="text-[11px] text-sidebar-foreground/70">{isCongLeader ? "Gestão da congregação" : "Gestão geral do setor"}</p>
         </div>
       </div>
       <div className="flex-1 space-y-1 overflow-y-auto px-3">
@@ -92,6 +97,11 @@ export function AppShell({ children }: { children: ReactNode }) {
             <div className="rounded-xl border bg-card p-8 text-center shadow-card">
               <h2 className="text-xl font-bold">Aguardando liberação de acesso</h2>
               <p className="mt-2 text-sm text-muted-foreground">Sua conta foi criada. Peça ao administrador do CREIO para atribuir seu nível de acesso.</p>
+            </div>
+          ) : isCongLeader && !congId ? (
+            <div className="rounded-xl border bg-card p-8 text-center shadow-card">
+              <h2 className="text-xl font-bold">Congregação não vinculada</h2>
+              <p className="mt-2 text-sm text-muted-foreground">Peça ao administrador para vincular sua conta a uma congregação na tela Usuários.</p>
             </div>
           ) : children}
         </main>
