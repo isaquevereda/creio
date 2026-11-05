@@ -13,6 +13,8 @@ export const Route = createFileRoute("/auth")({
       { name: "description", content: "Acesso à plataforma de gestão setorial do CREIO." },
       { property: "og:title", content: "Entrar — Gestão CREIO" },
       { property: "og:description", content: "Acesso à plataforma de gestão setorial do CREIO." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: AuthPage,
@@ -29,7 +31,7 @@ function AuthPage() {
     setBusy(true);
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) toast.error("E-mail ou senha inválidos");
-    else navigate({ to: "/dashboard" });
+    else navigate({ to: "/" });
     setBusy(false);
   };
 

@@ -10,7 +10,7 @@ import { PageHeader, Panel, Pill, Stat, Empty } from "@/components/app/ui-kit";
 import { monthlyEvolution } from "./adolescentes";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
-  head: () => ({ meta: [{ title: "Dashboard — Gestão CREIO" }, { name: "description", content: "Visão geral do setor: líderes, congregações, reuniões e finanças." }] }),
+  head: () => ({ meta: [{ title: "Dashboard — Gestão CREIO" }, { name: "description", content: "Visão geral do setor: líderes, congregações, reuniões e finanças." }, { property: "og:title", content: "Dashboard — Gestão CREIO" }, { property: "og:description", content: "Visão geral do setor: líderes, congregações, reuniões e finanças." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: Dashboard,
 });
 

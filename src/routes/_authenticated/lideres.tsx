@@ -8,7 +8,7 @@ import { lastContactByLeader, leaderAlert } from "@/lib/metrics";
 import { DataTable, EntityDialog, NewButton, PageHeader, Pill, type Field } from "@/components/app/ui-kit";
 
 export const Route = createFileRoute("/_authenticated/lideres")({
-  head: () => ({ meta: [{ title: "Líderes — Gestão CREIO" }, { name: "description", content: "Cadastro e acompanhamento dos líderes de adolescentes." }] }),
+  head: () => ({ meta: [{ title: "Líderes — Gestão CREIO" }, { name: "description", content: "Cadastro e acompanhamento dos líderes de adolescentes." }, { property: "og:title", content: "Líderes — Gestão CREIO" }, { property: "og:description", content: "Cadastro e acompanhamento dos líderes de adolescentes." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: LideresPage,
 });
 
@@ -34,7 +34,7 @@ const ALERT_OPTS = [
 ];
 
 function LideresPage() {
-  const { isGeneral } = useAuth();
+  const { isGeneral, isCongLeader } = useAuth();
   const lideres = useList("lideres", "*, congregacoes(nome, endereco)", "nome", true);
   const congs = useList("congregacoes", "id,nome", "nome", true);
   const contatos = useList("contatos", "lider_id,data,status,created_at");
@@ -56,7 +56,7 @@ function LideresPage() {
       <PageHeader
         title="Líderes das congregações"
         subtitle="Perfis, situação e acompanhamento de relacionamento"
-        actions={<NewButton onClick={() => { setEdit({ status: "ativo" }); setOpen(true); }}>Novo líder</NewButton>}
+        actions={!isCongLeader && <NewButton onClick={() => { setEdit({ status: "ativo" }); setOpen(true); }}>Novo líder</NewButton>}
       />
       {alertCount > 0 && (
         <div className="mb-4 flex items-center gap-3 rounded-xl border border-warning/50 bg-warning/15 p-4 text-sm text-warning-foreground">
@@ -68,7 +68,7 @@ function LideresPage() {
         rows={rows}
         exportTitle="Relatório de líderes"
         onRowClick={(r) => navigate({ to: "/lideres/$id", params: { id: r.id } })}
-        onEdit={(r) => { setEdit(r); setOpen(true); }}
+        onEdit={isCongLeader ? undefined : (r) => { setEdit(r); setOpen(true); }}
         onDelete={isGeneral ? (r) => del.mutate(r.id) : undefined}
         filters={[
           { key: "status", label: "Situação", options: STATUS_LIDER },

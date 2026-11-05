@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
+import { isCongregationOnly } from "./access";
 
 export type Role = "admin" | "coord_geral" | "coord_setorial" | "secretaria" | "tesouraria" | "equipe" | "colaborador" | "lider_cong";
 
@@ -59,7 +60,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         has,
         isGeneral: has("admin", "coord_geral", "secretaria"),
         canFinance: has("admin", "coord_geral", "tesouraria"),
-        isCongLeader: roles.length > 0 && roles.every((x) => x === "lider_cong"),
+        isCongLeader: isCongregationOnly(roles),
         congId: vinc?.congregacao_id ?? null,
         liderId: vinc?.lider_id ?? null,
         refresh: load,

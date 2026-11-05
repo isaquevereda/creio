@@ -30,10 +30,11 @@ const NAV: Item[] = [
 
 export function AppShell({ children }: { children: ReactNode }) {
   useRealtimeSync();
-  const { user, roles, has, isCongLeader, congId } = useAuth();
+  const { user, roles, has, isCongLeader, congId, loading } = useAuth();
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
   const qc = useQueryClient();
+  if (loading) return <div className="grid min-h-screen place-items-center bg-background text-muted-foreground" role="status">Carregando acesso…</div>;
   const items = NAV.filter((i) => {
     if (isCongLeader) return !i.roles || i.roles.includes("lider_cong");
     return !i.roles || has(...i.roles.filter((r) => r !== "lider_cong"));

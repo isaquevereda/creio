@@ -6,7 +6,7 @@ import { FUNCOES_EQUIPE, toOpts } from "@/lib/constants";
 import { DataTable, EntityDialog, NewButton, PageHeader, Panel, Pill, Empty, type Field } from "@/components/app/ui-kit";
 
 export const Route = createFileRoute("/_authenticated/organograma")({
-  head: () => ({ meta: [{ title: "Organograma e liderança — Gestão CREIO" }, { name: "description", content: "Equipe interna e coordenação setorial do CREIO." }] }),
+  head: () => ({ meta: [{ title: "Organograma e liderança — Gestão CREIO" }, { name: "description", content: "Equipe interna e coordenação setorial do CREIO." }, { property: "og:title", content: "Organograma e liderança — Gestão CREIO" }, { property: "og:description", content: "Equipe interna e coordenação setorial do CREIO." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: OrgPage,
 });
 

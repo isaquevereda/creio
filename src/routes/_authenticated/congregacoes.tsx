@@ -6,7 +6,7 @@ import { expandOccurrences } from "@/lib/metrics";
 import { DataTable, EntityDialog, NewButton, PageHeader, Pill, type Field } from "@/components/app/ui-kit";
 
 export const Route = createFileRoute("/_authenticated/congregacoes")({
-  head: () => ({ meta: [{ title: "Congregações — Gestão CREIO" }, { name: "description", content: "Perfis, rotinas e atividades das congregações do setor." }] }),
+  head: () => ({ meta: [{ title: "Congregações — Gestão CREIO" }, { name: "description", content: "Perfis, rotinas e atividades das congregações do setor." }, { property: "og:title", content: "Congregações — Gestão CREIO" }, { property: "og:description", content: "Perfis, rotinas e atividades das congregações do setor." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: CongregacoesPage,
 });
 

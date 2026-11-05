@@ -29,6 +29,13 @@
       "when": 1793912727099,
       "tag": "0003_perfil_lider_congregacao",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1793915792546,
+      "tag": "0004_lider_consulta_cadastro_lideres",
+      "breakpoints": true
     }
   ]
 }

@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { congFields, congHealth } from "./congregacoes";
 
 export const Route = createFileRoute("/_authenticated/congregacoes_/$id")({
-  head: () => ({ meta: [{ title: "Perfil da congregação — Gestão CREIO" }, { name: "description", content: "Rotina, calendário e indicadores da congregação." }] }),
+  head: () => ({ meta: [{ title: "Perfil da congregação — Gestão CREIO" }, { name: "description", content: "Rotina, calendário e indicadores da congregação." }, { property: "og:title", content: "Perfil da congregação — Gestão CREIO" }, { property: "og:description", content: "Rotina, calendário e indicadores da congregação." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: CongProfile,
 });
 

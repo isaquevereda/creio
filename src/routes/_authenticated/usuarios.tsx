@@ -12,7 +12,7 @@ import { ROLES, fmtDateTime } from "@/lib/constants";
 import { DataTable, EntityDialog, PageHeader, Panel, Pill, Empty } from "@/components/app/ui-kit";
 
 export const Route = createFileRoute("/_authenticated/usuarios")({
-  head: () => ({ meta: [{ title: "Usuários e auditoria — Gestão CREIO" }, { name: "description", content: "Níveis de acesso e histórico de alterações." }] }),
+  head: () => ({ meta: [{ title: "Usuários e auditoria — Gestão CREIO" }, { name: "description", content: "Níveis de acesso e histórico de alterações." }, { property: "og:title", content: "Usuários e auditoria — Gestão CREIO" }, { property: "og:description", content: "Níveis de acesso e histórico de alterações." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: UsersPage,
 });
 

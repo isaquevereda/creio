@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export const Route = createFileRoute("/_authenticated/financeiro")({
-  head: () => ({ meta: [{ title: "Financeiro — Gestão CREIO" }, { name: "description", content: "Caixa, entradas, saídas e planejamento financeiro do CREIO." }] }),
+  head: () => ({ meta: [{ title: "Financeiro — Gestão CREIO" }, { name: "description", content: "Caixa, entradas, saídas e planejamento financeiro do CREIO." }, { property: "og:title", content: "Financeiro — Gestão CREIO" }, { property: "og:description", content: "Caixa, entradas, saídas e planejamento financeiro do CREIO." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: FinPage,
 });
 

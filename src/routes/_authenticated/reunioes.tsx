@@ -7,7 +7,7 @@ import { frequency } from "@/lib/metrics";
 import { DataTable, EntityDialog, NewButton, PageHeader, Panel, type Field } from "@/components/app/ui-kit";
 
 export const Route = createFileRoute("/_authenticated/reunioes")({
-  head: () => ({ meta: [{ title: "Reuniões e presença — Gestão CREIO" }, { name: "description", content: "Reuniões setoriais e controle de presença dos líderes." }] }),
+  head: () => ({ meta: [{ title: "Reuniões e presença — Gestão CREIO" }, { name: "description", content: "Reuniões setoriais e controle de presença dos líderes." }, { property: "og:title", content: "Reuniões e presença — Gestão CREIO" }, { property: "og:description", content: "Reuniões setoriais e controle de presença dos líderes." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: ReunioesPage,
 });
 

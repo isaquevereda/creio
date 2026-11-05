@@ -8,7 +8,7 @@ import { EntityDialog, Panel, Pill, Stat, Empty } from "@/components/app/ui-kit"
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/reunioes_/$id")({
-  head: () => ({ meta: [{ title: "Reunião — Gestão CREIO" }, { name: "description", content: "Pauta e presença da reunião setorial." }] }),
+  head: () => ({ meta: [{ title: "Reunião — Gestão CREIO" }, { name: "description", content: "Pauta e presença da reunião setorial." }, { property: "og:title", content: "Reunião — Gestão CREIO" }, { property: "og:description", content: "Pauta e presença da reunião setorial." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: ReuniaoPage,
 });
 

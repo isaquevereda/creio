@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { liderFields } from "./lideres";
 
 export const Route = createFileRoute("/_authenticated/lideres_/$id")({
-  head: () => ({ meta: [{ title: "Perfil do líder — Gestão CREIO" }, { name: "description", content: "Perfil, histórico de contatos e presença do líder." }] }),
+  head: () => ({ meta: [{ title: "Perfil do líder — Gestão CREIO" }, { name: "description", content: "Perfil, histórico de contatos e presença do líder." }, { property: "og:title", content: "Perfil do líder — Gestão CREIO" }, { property: "og:description", content: "Perfil, histórico de contatos e presença do líder." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: LiderProfile,
 });
 
@@ -28,7 +28,7 @@ const contatoFields: Field[] = [
 
 function LiderProfile() {
   const { id } = Route.useParams();
-  const { user, isGeneral, has } = useAuth();
+  const { user, isGeneral, has, isCongLeader } = useAuth();
   const lideres = useList("lideres", "*, congregacoes(id, nome, endereco)");
   const congs = useList("congregacoes", "id,nome", "nome", true);
   const contatos = useList("contatos", "*", "data", false);
@@ -68,7 +68,7 @@ function LiderProfile() {
         </div>
         <div className="flex gap-2">
           {l.whatsapp && <Button variant="secondary" asChild><a href={`https://wa.me/55${l.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noreferrer">WhatsApp</a></Button>}
-          <Button variant="secondary" onClick={() => setLOpen(true)}>Editar perfil</Button>
+          {!isCongLeader && <Button variant="secondary" onClick={() => setLOpen(true)}>Editar perfil</Button>}
         </div>
       </div>
 
@@ -83,7 +83,7 @@ function LiderProfile() {
         <Panel
           className="lg:col-span-2"
           title="Histórico de contatos"
-          action={<Button size="sm" onClick={() => { setCEdit({ data: new Date().toISOString().slice(0, 10), responsavel: user?.email ?? "", status: "aguardando", meio: "whatsapp", lider_id: id }); setCOpen(true); }}><MessageSquarePlus /> Registrar contato</Button>}
+          action={!isCongLeader && <Button size="sm" onClick={() => { setCEdit({ data: new Date().toISOString().slice(0, 10), responsavel: user?.email ?? "", status: "aguardando", meio: "whatsapp", lider_id: id }); setCOpen(true); }}><MessageSquarePlus /> Registrar contato</Button>}
         >
           {hist.length === 0 && <Empty>Nenhum contato registrado ainda.</Empty>}
           <ol className="relative space-y-4 border-l-2 border-border pl-6">

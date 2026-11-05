@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { monthlyEvolution } from "./adolescentes";
 
 export const Route = createFileRoute("/_authenticated/relatorios")({
-  head: () => ({ meta: [{ title: "Relatórios — Gestão CREIO" }, { name: "description", content: "Relatórios estratégicos do setor com exportação em PDF e Excel." }] }),
+  head: () => ({ meta: [{ title: "Relatórios — Gestão CREIO" }, { name: "description", content: "Relatórios estratégicos do setor com exportação em PDF e Excel." }, { property: "og:title", content: "Relatórios — Gestão CREIO" }, { property: "og:description", content: "Relatórios estratégicos do setor com exportação em PDF e Excel." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: RelPage,
 });
 

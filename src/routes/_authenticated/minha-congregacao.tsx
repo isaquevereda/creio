@@ -10,7 +10,7 @@ import { PageHeader, Panel, Pill, Stat, Empty } from "@/components/app/ui-kit";
 import { monthlyEvolution } from "./adolescentes";
 
 export const Route = createFileRoute("/_authenticated/minha-congregacao")({
-  head: () => ({ meta: [{ title: "Minha congregação — Gestão CREIO" }, { name: "description", content: "Painel individual da congregação: adolescentes, atividades, reuniões e caixa." }] }),
+  head: () => ({ meta: [{ title: "Minha congregação — Gestão CREIO" }, { name: "description", content: "Painel individual da congregação: adolescentes, atividades, reuniões e caixa." }, { property: "og:title", content: "Minha congregação — Gestão CREIO" }, { property: "og:description", content: "Painel individual da congregação: adolescentes, atividades, reuniões e caixa." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: MinhaCong,
 });
 
