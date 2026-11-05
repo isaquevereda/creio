@@ -29,7 +29,10 @@ function UsersPage() {
   const toggle = async (uid: string, role: Role, on: boolean) => {
     const q = on ? supabase.from("user_roles").insert({ user_id: uid, role }) : supabase.from("user_roles").delete().eq("user_id", uid).eq("role", role);
     const { error } = await q;
-    if (error) return toast.error(error.message);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
     toast.success("Permissão atualizada");
     qc.invalidateQueries({ queryKey: ["user_roles"] });
     if (uid === user?.id) refresh();

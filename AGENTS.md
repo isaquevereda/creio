@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Modules live as route files under `src/routes/_authenticated/`; shared CRUD UI is config-driven via `src/components/app/ui-kit.tsx` (EntityDialog/DataTable) so new modules reuse it.
+- Data access goes through `src/lib/data.ts` (useList/useSave/useRemove + realtime invalidation); permissions are enforced by RLS helper functions (is_general, can_finance, can_see_cong), never only in UI.
+- Business rules (finance totals, contact alerts, frequency, recurrences) live in pure functions in `src/lib/` and are covered by `src/test/rules.test.ts`.
+- tsconfig drops exactOptionalPropertyTypes / noPropertyAccessFromIndexSignature / noUncheckedIndexedAccess to keep dynamic Supabase rows ergonomic.
