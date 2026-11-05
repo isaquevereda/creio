@@ -54,7 +54,7 @@ function AuthPage() {
           <span className="font-display text-lg font-bold tracking-wide">GESTÃO CREIO</span>
         </div>
         <div>
-          <p className=" max-w-md text-primary-foreground/80">DASHBOARD CREIO GERAL SBC</p>
+          <h1 className="font-display text-4xl font-bold leading-tight">DASHBOARD CREIO GERAL SBC</h1>
         </div>
         <p className="text-xs text-primary-foreground/60">© CREIO — Gestão setorial</p>
       </div>
