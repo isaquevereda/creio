@@ -99,7 +99,7 @@ function FinPage() {
           <Button onClick={() => setEdit({ tipo: "entrada", data: today, situacao: "realizado" })}><ArrowUpCircle /> Nova entrada</Button>
           <Button variant="outline" onClick={() => setEdit({ tipo: "saida", data: today, situacao: "realizado" })}><ArrowDownCircle /> Nova saída</Button>
         </>} />
-      <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+      {box !== "todos" && <><div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Stat label="Saldo atual do caixa" value={brl(s.saldo)} icon={<Wallet className="size-4" />} tone={s.saldo >= 0 ? "success" : "danger"} />
         <Stat label="Entradas no mês" value={brl(s.entMes)} tone="success" />
         <Stat label="Saídas no mês" value={brl(s.saiMes)} tone="danger" />
@@ -108,7 +108,7 @@ function FinPage() {
         <Stat label="Contas a pagar" value={brl(s.aPagar)} tone="warning" />
         <Stat label="Saldo previsto" value={brl(s.saldoPrevisto)} hint="Saldo + a receber − a pagar" />
         <Stat label="Movimentações" value={all.length} />
-      </div>
+      </div></>}
       {box === "todos" && (
         <Panel title="Saldo por caixa" className="mb-6">
           <DataTable rows={[{ id: "geral", nome: "Caixa geral do CREIO", ...financeSummary((movsAll.data ?? []).filter((m) => !m.congregacao_id)) }, ...porCong]} exportTitle="Saldo por caixa"
@@ -121,7 +121,7 @@ function FinPage() {
             ]} />
         </Panel>
       )}
-      <Panel title="Fluxo de caixa (6 meses)" className="mb-6">
+      {box !== "todos" && <><Panel title="Fluxo de caixa (6 meses)" className="mb-6">
         <div className="h-64"><ResponsiveContainer><BarChart data={flow}><CartesianGrid strokeDasharray="3 3" stroke="var(--border)" /><XAxis dataKey="mes" fontSize={11} /><YAxis fontSize={11} /><Tooltip formatter={(v) => brl(Number(v))} /><Legend /><Bar dataKey="entradas" name="Entradas" fill="var(--chart-3)" radius={[4, 4, 0, 0]} /><Bar dataKey="saidas" name="Saídas" fill="var(--chart-5)" radius={[4, 4, 0, 0]} /></BarChart></ResponsiveContainer></div>
       </Panel>
       <Tabs defaultValue="todas">
@@ -170,7 +170,7 @@ function FinPage() {
           </div>
           {(acoes.data ?? []).length === 0 && <Empty>Nenhuma ação de arrecadação planejada.</Empty>}
         </TabsContent>
-      </Tabs>
+      </Tabs></>}
       <EntityDialog open={!!edit} onOpenChange={(o) => !o && setEdit(null)} title={tipo === "entrada" ? "Entrada" : "Saída"} fields={movFields(tipo)} initial={edit} saving={save.isPending}
         onSubmit={async (v, files) => {
           const out: Record<string, unknown> = { ...v, tipo };
