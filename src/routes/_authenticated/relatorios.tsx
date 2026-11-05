@@ -69,7 +69,7 @@ function RelPageInner() {
       rows: () => expandOccurrences(atividades.data ?? [], new Date(), new Date(Date.now() + 90 * 86400000)).map((a) => ({ data: fmtDate(a.ocorrencia), titulo: a.titulo, tipo: labelOf(TIPO_ATIVIDADE, a.tipo), cong: a.congregacoes?.nome ?? "Setor" })) },
     { title: "Relatório financeiro", desc: "Todas as movimentações do caixa", show: canFinance,
       cols: [{ key: "data", label: "Data" }, { key: "tipo", label: "Tipo" }, { key: "descricao", label: "Descrição" }, { key: "categoria", label: "Categoria" }, { key: "responsavel", label: "Responsável" }, { key: "forma_pagamento", label: "Forma" }, { key: "valor", label: "Valor" }, { key: "situacao", label: "Situação" }],
-      rows: () => (movs.data ?? []).map((m) => ({ ...m, data: fmtDate(m.data), tipo: m.tipo === "entrada" ? "Entrada" : "Saída", valor: brl(m.valor) })) },
+      rows: () => (movs.data ?? []).filter((m) => !m.congregacao_id).map((m) => ({ ...m, data: fmtDate(m.data), tipo: m.tipo === "entrada" ? "Entrada" : "Saída", valor: brl(m.valor) })) },
     { title: "Crescimento do setor", desc: "Evolução mensal de adolescentes (12 meses)", show: cad,
       cols: [{ key: "mes", label: "Mês" }, { key: "total", label: "Total de adolescentes" }],
       rows: () => monthlyEvolution(contagens.data ?? []) },

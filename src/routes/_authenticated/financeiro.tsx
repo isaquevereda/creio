@@ -80,7 +80,7 @@ function FinPage() {
 
   const congName = (cid: string) => (congs.data ?? []).find((c) => c.id === cid)?.nome ?? "Congregação";
   const porCong = (congs.data ?? []).map((c) => ({ id: c.id, nome: c.nome, ...financeSummary((movsAll.data ?? []).filter((m) => m.congregacao_id === c.id)) }));
-  const title = isCongLeader ? `Financeiro — ${congName(box)}` : box === "todos" ? "Consolidado financeiro do setor" : box === "geral" ? "Caixa geral do CREIO" : `Caixa — ${congName(box)}`;
+  const title = isCongLeader ? `Financeiro — ${congName(box)}` : box === "todos" ? "Comparativo dos caixas (independentes)" : box === "geral" ? "Caixa geral do CREIO" : `Caixa — ${congName(box)}`;
 
   return (
     <>
@@ -88,7 +88,7 @@ function FinPage() {
         <div className="mb-4 flex flex-wrap items-center gap-2">
           <span className="text-sm text-muted-foreground">Caixa:</span>
           <select aria-label="Selecionar caixa" className="h-9 rounded-md border border-input bg-background px-3 text-sm" value={caixa} onChange={(e) => setCaixa(e.target.value)}>
-            <option value="todos">Consolidado do setor</option>
+            <option value="todos">Visão comparativa (cada caixa separado)</option>
             <option value="geral">Caixa geral do CREIO</option>
             {(congs.data ?? []).map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
           </select>
