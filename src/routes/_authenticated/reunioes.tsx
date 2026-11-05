@@ -2,7 +2,7 @@ import { useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useList, useRemove, useSave } from "@/lib/data";
 import { useAuth } from "@/lib/auth";
-import { fmtDateTime } from "@/lib/constants";
+import { fmtDateTime, STATUS_PRESENCA } from "@/lib/constants";
 import { frequency } from "@/lib/metrics";
 import { DataTable, EntityDialog, NewButton, PageHeader, Panel, type Field } from "@/components/app/ui-kit";
 
@@ -19,10 +19,10 @@ const fields: Field[] = [
 ];
 
 function ReunioesPage() {
-  const { isGeneral } = useAuth();
+  const { isGeneral, isCongLeader, liderId } = useAuth();
   const reunioes = useList("reunioes", "*, presencas(status)", "data", false);
   const lideres = useList("lideres", "id,nome,congregacoes(nome)", "nome", true);
-  const presencas = useList("presencas", "lider_id,status");
+  const presencas = useList("presencas", "lider_id,status,reuniao_id");
   const save = useSave("reunioes", "Reunião salva");
   const del = useRemove("reunioes");
   const [edit, setEdit] = useState<Record<string, unknown> | null>(null);
@@ -34,6 +34,12 @@ function ReunioesPage() {
     const f = freq.get(l.id) ?? { total: 0, presente: 0, justificada: 0, nao_justificada: 0 };
     return { ...l, ...f, pct: f.total ? Math.round((f.presente / f.total) * 100) : 0 };
   });
+
+  const mine = (presencas.data ?? []).filter((p) => p.lider_id === liderId);
+  const myStatus = (reuniaoId: string) => mine.find((p) => p.reuniao_id === reuniaoId)?.status as string | undefined;
+  const myF = liderId ? freq.get(liderId) ?? { total: 0, presente: 0, justificada: 0, nao_justificada: 0 } : null;
+  const statusLabel = (s?: string) => STATUS_PRESENCA.find((o) => o.value === s)?.label ?? "Sem registro";
+  const statusClass = (s?: string) => s === "presente" ? "bg-primary/15 text-primary" : s === "aguardando" || !s ? "bg-muted text-muted-foreground" : "bg-destructive/15 text-destructive";
 
   return (
     <>
@@ -48,9 +54,21 @@ function ReunioesPage() {
           { key: "titulo", label: "Reunião", render: (r) => <span className="font-semibold">{r.titulo}</span> },
           { key: "data", label: "Data", text: (r) => fmtDateTime(r.data) },
           { key: "local", label: "Local", text: (r) => r.local ?? "" },
-          { key: "pres", label: "Presentes", text: (r) => `${(r.presencas ?? []).filter((p: { status: string }) => p.status === "presente").length} / ${(r.presencas ?? []).length}` },
+          ...(isCongLeader ? [{ key: "minha", label: "Minha presença", text: (r: any) => statusLabel(myStatus(r.id)), render: (r: any) => <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${statusClass(myStatus(r.id))}`}>{statusLabel(myStatus(r.id))}</span> }] : [{ key: "pres", label: "Presentes", text: (r) => `${(r.presencas ?? []).filter((p: { status: string }) => p.status === "presente").length} / ${(r.presencas ?? []).length}` }]),
         ]}
       />
+      {isCongLeader ? (
+      <Panel title="Minha frequência" className="mt-6">
+        {myF ? (
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {[["Reuniões", myF.total], ["Presenças", myF.presente], ["Faltas justif.", myF.justificada], ["Faltas não justif.", myF.nao_justificada]].map(([l, v]) => (
+              <div key={l} className="rounded-lg border bg-card p-3"><div className="text-xs text-muted-foreground">{l}</div><div className="font-display text-2xl font-bold">{v}</div></div>
+            ))}
+            <div className="col-span-2 text-sm text-muted-foreground sm:col-span-4">Participação: <b className="text-foreground">{myF.total ? Math.round((myF.presente / myF.total) * 100) : 0}%</b></div>
+          </div>
+        ) : <p className="text-sm text-muted-foreground">Sua conta ainda não está vinculada ao seu cadastro de líder. Peça ao administrador para fazer o vínculo em Usuários.</p>}
+      </Panel>
+      ) : (
       <Panel title="Relatório de frequência por líder" className="mt-6">
         <DataTable
           rows={freqRows}
@@ -68,6 +86,7 @@ function ReunioesPage() {
           ]}
         />
       </Panel>
+      )}
       <EntityDialog open={open} onOpenChange={setOpen} title={edit?.id ? "Editar reunião" : "Nova reunião"} fields={fields} initial={edit} saving={save.isPending}
         onSubmit={async (v) => { await save.mutateAsync({ ...v, data: new Date(String(v.data)).toISOString() }); setOpen(false); }} />
     </>
