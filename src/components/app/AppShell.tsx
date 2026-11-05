@@ -12,16 +12,17 @@ import { cn } from "@/lib/utils";
 import { GlobalSearch } from "./GlobalSearch";
 
 type Item = { to: string; label: string; icon: typeof Users; roles?: Role[] };
+const STAFF: Role[] = ["admin", "coord_geral", "coord_setorial", "secretaria", "tesouraria", "equipe"];
 const NAV: Item[] = [
-  { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { to: "/lideres", label: "Líderes", icon: Users, roles: ["admin", "coord_geral", "coord_setorial", "secretaria"] },
-  { to: "/congregacoes", label: "Congregações", icon: Church, roles: ["admin", "coord_geral", "coord_setorial", "secretaria"] },
+  { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard, roles: STAFF },
+  { to: "/lideres", label: "Líderes", icon: Users, roles: ["admin", "coord_geral", "coord_setorial", "secretaria", "colaborador"] },
+  { to: "/congregacoes", label: "Congregações", icon: Church, roles: ["admin", "coord_geral", "coord_setorial", "secretaria", "colaborador"] },
   { to: "/reunioes", label: "Reuniões e presença", icon: CalendarCheck },
-  { to: "/adolescentes", label: "Adolescentes", icon: Baby, roles: ["admin", "coord_geral", "coord_setorial", "secretaria"] },
+  { to: "/adolescentes", label: "Adolescentes", icon: Baby, roles: ["admin", "coord_geral", "coord_setorial", "secretaria", "colaborador"] },
   { to: "/organograma", label: "Organograma e liderança", icon: Network },
   { to: "/financeiro", label: "Financeiro", icon: Wallet, roles: ["admin", "coord_geral", "tesouraria"] },
   { to: "/calendario", label: "Calendário", icon: CalendarDays },
-  { to: "/relatorios", label: "Relatórios", icon: FileBarChart },
+  { to: "/relatorios", label: "Relatórios", icon: FileBarChart, roles: STAFF },
   { to: "/usuarios", label: "Usuários e auditoria", icon: ShieldCheck, roles: ["admin", "coord_geral"] },
 ];
 

@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 
-export type Role = "admin" | "coord_geral" | "coord_setorial" | "secretaria" | "tesouraria" | "equipe";
+export type Role = "admin" | "coord_geral" | "coord_setorial" | "secretaria" | "tesouraria" | "equipe" | "colaborador";
 
 type AuthCtx = {
   user: User | null;

@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
 import { Church, Users, Baby, UserCheck, AlertTriangle, Network, Wallet, CalendarClock } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, PieChart, Pie, Cell, AreaChart, Area } from "recharts";
 import { useList } from "@/lib/data";
@@ -17,6 +17,13 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
 const PIE = ["var(--chart-3)", "var(--chart-4)", "var(--chart-2)"];
 
 function Dashboard() {
+  const { roles, loading } = useAuth();
+  if (loading) return null;
+  if (roles.length > 0 && roles.every((r) => r === "colaborador")) return <Navigate to="/lideres" replace />;
+  return <DashboardFull />;
+}
+
+function DashboardFull() {
   const { canFinance, user } = useAuth();
   const congs = useList("congregacoes", "id,nome,qtd_adolescentes");
   const lideres = useList("lideres", "id,nome,status,congregacoes(nome)");
