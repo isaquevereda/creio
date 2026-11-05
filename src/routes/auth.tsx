@@ -55,7 +55,7 @@ function AuthPage() {
         </div>
         <div>
           <h1 className="font-display text-4xl font-bold leading-tight">Congresso de Evangelismo e Integração de Adolescentes</h1>
-          <p className="mt-4 max-w-md text-primary-foreground/80">Líderes, congregações, reuniões, adolescentes e finanças do setor em um só lugar.</p>
+          <p className="mt-4 max-w-md text-primary-foreground/80">DASHBOARD CREIO GERAL SBC</p>
         </div>
         <p className="text-xs text-primary-foreground/60">© CREIO — Gestão setorial</p>
       </div>
