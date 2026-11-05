@@ -48,15 +48,24 @@ function AuthPage() {
         <p className="text-xs text-primary-foreground/60">© CREIO — Gestão setorial</p>
       </div>
       <div className="flex items-center justify-center p-6">
-        <form onSubmit={submit} className="w-full max-w-sm space-y-4">
-          <div>
-            <h2 className="text-2xl font-bold">Entrar</h2>
-            <p className="text-sm text-muted-foreground">Acesse com o e-mail e a senha fornecidos pelo administrador.</p>
+        <div className="w-full max-w-sm space-y-6">
+          <div className="flex flex-col gap-4 lg:hidden">
+            <div className="flex items-center gap-3">
+              <div className="grid size-10 place-items-center rounded-xl bg-brand font-display text-lg font-black text-primary-foreground">C</div>
+              <span className="font-display text-base font-bold tracking-wide">GESTÃO CREIO</span>
+            </div>
+            <h1 className="font-display text-3xl font-bold leading-tight">DASHBOARD CREIO GERAL SBC</h1>
           </div>
-          <div className="space-y-1.5"><Label>E-mail</Label><Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required /></div>
-          <div className="space-y-1.5"><Label>Senha</Label><Input type="password" minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} required /></div>
-          <Button className="w-full" disabled={busy}>{busy ? "Aguarde…" : "Entrar"}</Button>
-        </form>
+          <form onSubmit={submit} className="w-full max-w-sm space-y-4">
+            <div>
+              <h2 className="text-2xl font-bold">Entrar</h2>
+              <p className="text-sm text-muted-foreground">Acesse com o e-mail e a senha fornecidos pelo administrador.</p>
+            </div>
+            <div className="space-y-1.5"><Label>E-mail</Label><Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required /></div>
+            <div className="space-y-1.5"><Label>Senha</Label><Input type="password" minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} required /></div>
+            <Button className="w-full" disabled={busy}>{busy ? "Aguarde…" : "Entrar"}</Button>
+          </form>
+        </div>
       </div>
     </div>
   );
