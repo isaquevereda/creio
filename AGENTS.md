@@ -36,4 +36,4 @@ use the editor.
 - tsconfig drops exactOptionalPropertyTypes / noPropertyAccessFromIndexSignature / noUncheckedIndexedAccess to keep dynamic Supabase rows ergonomic.
 - Two environments: users whose only role is `lider_cong` are bound to one church via `vinculos_congregacao` (admin-managed) and land on `/minha-congregacao`; RLS uses `my_cong`/`my_lider`/`is_sector` so isolation never depends on UI.
 - Finance rows carry `congregacao_id` (null = CREIO general cash); church receipts upload under `cong/<id>/` so storage RLS can scope them.
-- Environment selection and calendar activity ownership use pure helpers in `src/lib/access.ts`; login resolves assigned roles before choosing a home, and congregation activity submissions pin the linked church, while RLS remains authoritative.
+- Environment selection, congregation menu visibility and calendar activity ownership use pure helpers in `src/lib/access.ts`; login resolves assigned roles before choosing a home, and congregation activity submissions pin the linked church, while RLS remains authoritative.

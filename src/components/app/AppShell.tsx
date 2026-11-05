@@ -10,6 +10,7 @@ import { ROLES, labelOf } from "@/lib/constants";
 import { useRealtimeSync } from "@/lib/data";
 import { cn } from "@/lib/utils";
 import { GlobalSearch } from "./GlobalSearch";
+import { congregationMenuAllows } from "@/lib/access";
 
 type Item = { to: string; label: string; icon: typeof Users; roles?: Role[] };
 const STAFF: Role[] = ["admin", "coord_geral", "coord_setorial", "secretaria", "tesouraria", "equipe"];
@@ -36,7 +37,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const qc = useQueryClient();
   if (loading) return <div className="grid min-h-screen place-items-center bg-background text-muted-foreground" role="status">Carregando acesso…</div>;
   const items = NAV.filter((i) => {
-    if (isCongLeader) return !i.roles || i.roles.includes("lider_cong");
+    if (isCongLeader) return congregationMenuAllows(i.to) && (!i.roles || i.roles.includes("lider_cong"));
     return !i.roles || has(...i.roles.filter((r) => r !== "lider_cong"));
   });
 

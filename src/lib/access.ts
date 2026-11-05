@@ -5,6 +5,10 @@ export function isCongregationOnly(roles: readonly Role[]) {
   return roles.length > 0 && roles.every((role) => role === "lider_cong");
 }
 
+export function congregationMenuAllows(path: string) {
+  return path !== "/lideres" && path !== "/congregacoes";
+}
+
 export function homeForRoles(roles: readonly Role[]): "/minha-congregacao" | "/lideres" | "/dashboard" {
   if (isCongregationOnly(roles)) return "/minha-congregacao";
   if (roles.length > 0 && roles.every((role) => role === "colaborador")) return "/lideres";

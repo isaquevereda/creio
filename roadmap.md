@@ -1,4 +1,5 @@
 # Dois ambientes CREIO
+- [x] Retirar Líderes e Congregações do menu do líder de congregação, preservando Minha congregação e os demais acessos.
 - [x] Ajustar entrada automática e calendário da congregação sem recriar módulos.
 - [x] Testar isolamento por requisições e telas com Eduardo e administrador.
 - [x] Confirmar caixas independentes e registrar limitações dos testes.
