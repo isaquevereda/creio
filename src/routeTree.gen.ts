@@ -10,33 +10,108 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AuthenticatedCongregacoesRouteImport } from './routes/_authenticated/congregacoes'
+import { Route as AuthenticatedLideresRouteImport } from './routes/_authenticated/lideres'
+import { Route as AuthenticatedCongregacoesIdRouteImport } from './routes/_authenticated/congregacoes_.$id'
+import { Route as AuthenticatedLideresIdRouteImport } from './routes/_authenticated/lideres_.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedCongregacoesRoute =
+  AuthenticatedCongregacoesRouteImport.update({
+    id: '/congregacoes',
+    path: '/congregacoes',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedLideresRoute = AuthenticatedLideresRouteImport.update({
+  id: '/lideres',
+  path: '/lideres',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedCongregacoesIdRoute =
+  AuthenticatedCongregacoesIdRouteImport.update({
+    id: '/congregacoes_/$id',
+    path: '/congregacoes/$id',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedLideresIdRoute = AuthenticatedLideresIdRouteImport.update({
+  id: '/lideres_/$id',
+  path: '/lideres/$id',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/congregacoes': typeof AuthenticatedCongregacoesRoute
+  '/lideres': typeof AuthenticatedLideresRoute
+  '/congregacoes/$id': typeof AuthenticatedCongregacoesIdRoute
+  '/lideres/$id': typeof AuthenticatedLideresIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/congregacoes': typeof AuthenticatedCongregacoesRoute
+  '/lideres': typeof AuthenticatedLideresRoute
+  '/congregacoes/$id': typeof AuthenticatedCongregacoesIdRoute
+  '/lideres/$id': typeof AuthenticatedLideresIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/auth': typeof AuthRoute
+  '/_authenticated/congregacoes': typeof AuthenticatedCongregacoesRoute
+  '/_authenticated/lideres': typeof AuthenticatedLideresRoute
+  '/_authenticated/congregacoes_/$id': typeof AuthenticatedCongregacoesIdRoute
+  '/_authenticated/lideres_/$id': typeof AuthenticatedLideresIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/congregacoes'
+    | '/lideres'
+    | '/congregacoes/$id'
+    | '/lideres/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/auth'
+    | '/congregacoes'
+    | '/lideres'
+    | '/congregacoes/$id'
+    | '/lideres/$id'
+  id:
+    | '__root__'
+    | '/'
+    | '/_authenticated'
+    | '/auth'
+    | '/_authenticated/congregacoes'
+    | '/_authenticated/lideres'
+    | '/_authenticated/congregacoes_/$id'
+    | '/_authenticated/lideres_/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AuthRoute: typeof AuthRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +123,72 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/congregacoes': {
+      id: '/_authenticated/congregacoes'
+      path: '/congregacoes'
+      fullPath: '/congregacoes'
+      preLoaderRoute: typeof AuthenticatedCongregacoesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/lideres': {
+      id: '/_authenticated/lideres'
+      path: '/lideres'
+      fullPath: '/lideres'
+      preLoaderRoute: typeof AuthenticatedLideresRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/congregacoes_/$id': {
+      id: '/_authenticated/congregacoes_/$id'
+      path: '/congregacoes/$id'
+      fullPath: '/congregacoes/$id'
+      preLoaderRoute: typeof AuthenticatedCongregacoesIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/lideres_/$id': {
+      id: '/_authenticated/lideres_/$id'
+      path: '/lideres/$id'
+      fullPath: '/lideres/$id'
+      preLoaderRoute: typeof AuthenticatedLideresIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedCongregacoesRoute: typeof AuthenticatedCongregacoesRoute
+  AuthenticatedLideresRoute: typeof AuthenticatedLideresRoute
+  AuthenticatedCongregacoesIdRoute: typeof AuthenticatedCongregacoesIdRoute
+  AuthenticatedLideresIdRoute: typeof AuthenticatedLideresIdRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedCongregacoesRoute: AuthenticatedCongregacoesRoute,
+  AuthenticatedLideresRoute: AuthenticatedLideresRoute,
+  AuthenticatedCongregacoesIdRoute: AuthenticatedCongregacoesIdRoute,
+  AuthenticatedLideresIdRoute: AuthenticatedLideresIdRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AuthRoute: AuthRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
