@@ -28,6 +28,7 @@ export type Database = {
           observacoes: string | null
           responsavel: string | null
         }
+        ComputedFields: never
         Insert: {
           arrecadado?: number
           congregacao_id?: string | null
@@ -77,6 +78,7 @@ export type Database = {
           observacoes: string | null
           situacao: string
         }
+        ComputedFields: never
         Insert: {
           congregacao_id?: string | null
           created_at?: string
@@ -132,6 +134,7 @@ export type Database = {
           tipo: string
           titulo: string
         }
+        ComputedFields: never
         Insert: {
           congregacao_id?: string | null
           created_at?: string
@@ -179,6 +182,7 @@ export type Database = {
           user_email: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           acao: string
           created_at?: string
@@ -220,6 +224,7 @@ export type Database = {
           reunioes_adolescentes: string | null
           trabalhos_evangelisticos: string | null
         }
+        ComputedFields: never
         Insert: {
           coordenador_id?: string | null
           created_at?: string
@@ -275,6 +280,7 @@ export type Database = {
           id: string
           quantidade: number
         }
+        ComputedFields: never
         Insert: {
           congregacao_id: string
           created_at?: string
@@ -316,6 +322,7 @@ export type Database = {
           resposta: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           assunto: string
           conversa?: string | null
@@ -370,6 +377,7 @@ export type Database = {
           telefone: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           area?: string | null
           categoria?: string
@@ -425,6 +433,7 @@ export type Database = {
           telefone: string | null
           whatsapp: string | null
         }
+        ComputedFields: never
         Insert: {
           congregacao_id?: string | null
           created_at?: string
@@ -480,6 +489,7 @@ export type Database = {
           tipo: string
           valor: number
         }
+        ComputedFields: never
         Insert: {
           categoria?: string | null
           comprovante_path?: string | null
@@ -533,6 +543,7 @@ export type Database = {
           reuniao_id: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           data_justificativa?: string | null
@@ -577,6 +588,7 @@ export type Database = {
           id: string
           nome: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string | null
@@ -601,6 +613,7 @@ export type Database = {
           pauta: string | null
           titulo: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -627,6 +640,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -646,6 +660,7 @@ export type Database = {
           lider_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           congregacao_id: string
           created_at?: string
