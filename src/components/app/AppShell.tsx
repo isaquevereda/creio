@@ -52,8 +52,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const nav = (
     <nav className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
       <div className="px-4 pt-5 pb-4">
-        <div className="rounded-xl bg-white px-3 py-2 shadow-sm">
-          <img src="/creio-logo.png" alt="CREIO São Bernardo do Campo" className="mx-auto h-11 w-auto object-contain" />
+        <div className="rounded-xl bg-white px-4 py-3 shadow-sm">
+          <img src="/creio-logo.png" alt="CREIO São Bernardo do Campo" className="mx-auto h-10 w-auto object-contain" />
         </div>
         <p className="mt-2 text-center text-[11px] font-medium text-sidebar-foreground/70">
           {isCongLeader ? "Gestão da congregação" : "Gestão geral do setor"}
