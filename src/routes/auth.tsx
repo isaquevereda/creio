@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -61,6 +61,11 @@ function AuthPage() {
             <div className="space-y-1.5"><Label>E-mail</Label><Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required /></div>
             <div className="space-y-1.5"><Label>Senha</Label><Input type="password" minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} required /></div>
             <Button className="w-full" disabled={busy}>{busy ? "Aguarde…" : "Entrar"}</Button>
+            <div className="text-center">
+              <Link to="/recuperar-senha" className="text-xs font-medium text-primary hover:underline">
+                Esqueci minha senha
+              </Link>
+            </div>
           </form>
         </div>
       </div>

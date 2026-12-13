@@ -57,15 +57,10 @@ export const submitCadastro = createServerFn({ method: "POST" })
     if (!whatsapp || whatsapp.replace(/\D/g, "").length < 8) throw new Error("Informe um WhatsApp válido com DDD");
     const email = d.email?.trim().toLowerCase() || "";
     const senha = d.senha || "";
-    if (d.tipo === "lider") {
-      if (!d.congregacao_id) throw new Error("Selecione sua congregação");
-      if (!d.data_nascimento) throw new Error("Informe sua data de nascimento");
-      if (!email || !/^\S+@\S+\.\S+$/.test(email)) throw new Error("Informe um e-mail válido");
-      if (!senha || senha.length < 6) throw new Error("A senha precisa ter pelo menos 6 caracteres");
-    } else if (email) {
-      if (!/^\S+@\S+\.\S+$/.test(email)) throw new Error("Informe um e-mail válido");
-      if (senha.length < 6) throw new Error("A senha precisa ter pelo menos 6 caracteres");
-    }
+    if (!d.data_nascimento) throw new Error("Informe sua data de nascimento");
+    if (!email || !/^\S+@\S+\.\S+$/.test(email)) throw new Error("Informe um e-mail válido");
+    if (!senha || senha.length < 6) throw new Error("A senha precisa ter pelo menos 6 caracteres");
+    if (d.tipo === "lider" && !d.congregacao_id) throw new Error("Selecione sua congregação");
     return {
       ...d,
       nome: nome.slice(0, 120),
@@ -201,12 +196,13 @@ export const submitCadastro = createServerFn({ method: "POST" })
         .update({
           nome: data.nome,
           telefone: data.whatsapp,
+          ...(data.data_nascimento ? { data_nascimento: data.data_nascimento } : {}),
           ...(createdUserId ? { user_id: createdUserId } : {}),
           ...(data.funcao ? { funcao: data.funcao } : {}),
           ...(data.area ? { area: data.area } : {}),
           ...(data.observacoes ? { responsabilidades: data.observacoes } : {}),
           status: "ativo",
-        })
+        } as never)
         .eq("id", targetEq.id);
       if (uErr) throw new Error(uErr.message);
       savedEqId = targetEq.id;
@@ -217,12 +213,13 @@ export const submitCadastro = createServerFn({ method: "POST" })
           nome: data.nome,
           categoria,
           telefone: data.whatsapp,
+          ...(data.data_nascimento ? { data_nascimento: data.data_nascimento } : {}),
           ...(createdUserId ? { user_id: createdUserId } : {}),
           funcao: data.funcao ?? (categoria === "coordenacao" ? "Coordenador auxiliar" : "Equipe de apoio"),
           area: data.area ?? null,
           responsabilidades: data.observacoes ?? null,
           status: "ativo",
-        })
+        } as never)
         .select("id")
         .single();
       if (iErr) throw new Error(iErr.message);

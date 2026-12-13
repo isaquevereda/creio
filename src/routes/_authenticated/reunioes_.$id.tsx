@@ -17,7 +17,7 @@ export const Route = createFileRoute("/_authenticated/reunioes_/$id")({
 
 function ReuniaoPage() {
   const { id } = Route.useParams();
-  const { user, isGeneral, liderId } = useAuth();
+  const { user, canMeetings, liderId } = useAuth();
   const qc = useQueryClient();
   const reunioes = useList("reunioes");
   const lideres = useList("lideres", "id,nome,status,posicao,congregacao_id,congregacoes(id,nome)", "nome", true);
@@ -105,7 +105,7 @@ function ReuniaoPage() {
       </div>
       <div className="grid gap-6 lg:grid-cols-3">
         <Panel title="Pauta"><p className="whitespace-pre-wrap text-sm">{r.pauta || "—"}</p></Panel>
-        <Panel className="lg:col-span-2" title="Participantes e presença por congregação" action={isGeneral && <Button size="sm" disabled={adding} onClick={addAll}><UserPlus /> {adding ? "Adicionando…" : "Adicionar líderes ativos"}</Button>}>
+        <Panel className="lg:col-span-2" title="Participantes e presença por congregação" action={canMeetings && <Button size="sm" disabled={adding} onClick={addAll}><UserPlus /> {adding ? "Adicionando…" : "Adicionar líderes ativos"}</Button>}>
           {pres.length === 0 && <Empty>Nenhum participante. Adicione os líderes ativos.</Empty>}
           <div className="space-y-3">
             {groups.map((g) => (
@@ -138,7 +138,7 @@ function ReuniaoPage() {
                             </p>
                           )}
                         </div>
-                        {isGeneral ? (
+                        {canMeetings ? (
                           <div className="flex flex-wrap items-center gap-1.5">
                             <Button size="sm" variant={p.status === "presente" ? "default" : "outline"} onClick={() => setStatus(p, "presente")}>Presente</Button>
                             <Button size="sm" variant={p.status === "representada" ? "secondary" : "outline"} onClick={() => setStatus(p, "representada")}>Representante</Button>
@@ -164,13 +164,13 @@ function ReuniaoPage() {
       </div>
       <EntityDialog open={!!just} onOpenChange={(o) => !o && setJust(null)} title="Registrar falta / justificativa"
         fields={[
-          ...(isGeneral ? [{ name: "status", label: "Classificação", type: "select" as const, options: STATUS_PRESENCA, required: true }] : []),
+          ...(canMeetings ? [{ name: "status", label: "Classificação", type: "select" as const, options: STATUS_PRESENCA, required: true }] : []),
           { name: "data_justificativa", label: "Data da justificativa", type: "date" },
           { name: "registrado_por", label: "Registrado por" },
           { name: "justificativa", label: "Motivo", type: "textarea" },
         ]}
         initial={just} saving={save.isPending}
-        onSubmit={async (v) => { await save.mutateAsync(isGeneral ? v : { ...v, id: just?.id, status: "justificada" }); setJust(null); }} />
+        onSubmit={async (v) => { await save.mutateAsync(canMeetings ? v : { ...v, id: just?.id, status: "justificada" }); setJust(null); }} />
       <EntityDialog open={!!rep} onOpenChange={(o) => !o && setRep(null)} title="Registrar representante na reunião"
         fields={[
           { name: "representante", label: "Nome do representante", required: true, full: true, placeholder: "Quem representou a congregação?" },

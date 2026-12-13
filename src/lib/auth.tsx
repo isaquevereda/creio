@@ -11,6 +11,7 @@ type AuthCtx = {
   loading: boolean;
   has: (...r: Role[]) => boolean;
   isGeneral: boolean;
+  canMeetings: boolean;
   canFinance: boolean;
   canViewFinance: boolean;
   /** Usuário exclusivamente líder de congregação (ambiente individual). */
@@ -60,6 +61,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         loading,
         has,
         isGeneral: has("admin", "coord_geral", "secretaria"),
+        canMeetings: has("admin", "coord_geral", "coord_setorial", "secretaria", "equipe"),
         canFinance: has("admin", "tesouraria"),
         canViewFinance: has("admin", "coord_geral", "coord_setorial", "secretaria", "tesouraria", "equipe"),
         isCongLeader: isCongregationOnly(roles),

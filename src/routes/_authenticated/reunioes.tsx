@@ -19,7 +19,7 @@ const fields: Field[] = [
 ];
 
 function ReunioesPage() {
-  const { isGeneral, isCongLeader, liderId } = useAuth();
+  const { canMeetings, isCongLeader, liderId } = useAuth();
   const reunioes = useList("reunioes", "*, presencas(status)", "data", false);
   const lideres = useList("lideres", "id,nome,congregacoes(nome)", "nome", true);
   const presencas = useList("presencas", "lider_id,status,reuniao_id");
@@ -43,13 +43,13 @@ function ReunioesPage() {
 
   return (
     <>
-      <PageHeader title="Reuniões e presença" subtitle="Agenda setorial, pautas e frequência dos líderes" actions={isGeneral && <NewButton onClick={() => { setEdit({}); setOpen(true); }}>Nova reunião</NewButton>} />
+      <PageHeader title="Reuniões e presença" subtitle="Agenda setorial, pautas e frequência dos líderes" actions={canMeetings && <NewButton onClick={() => { setEdit({}); setOpen(true); }}>Nova reunião</NewButton>} />
       <DataTable
         rows={reunioes.data ?? []}
         exportTitle="Reuniões"
         onRowClick={(r) => navigate({ to: "/reunioes/$id", params: { id: r.id } })}
-        onEdit={isGeneral ? (r) => { setEdit({ ...r, data: r.data?.slice(0, 16) }); setOpen(true); } : undefined}
-        onDelete={isGeneral ? (r) => del.mutate(r.id) : undefined}
+        onEdit={canMeetings ? (r) => { setEdit({ ...r, data: r.data?.slice(0, 16) }); setOpen(true); } : undefined}
+        onDelete={canMeetings ? (r) => del.mutate(r.id) : undefined}
         cols={[
           { key: "titulo", label: "Reunião", render: (r) => <span className="font-semibold">{r.titulo}</span> },
           { key: "data", label: "Data", text: (r) => fmtDateTime(r.data), render: (r) => fmtDateTime(r.data) },

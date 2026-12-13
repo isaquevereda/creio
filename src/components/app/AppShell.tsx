@@ -2,8 +2,13 @@ import { useState, type ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import {
-  LayoutDashboard, Home, Users, Church, CalendarCheck, Baby, Network, Wallet, CalendarDays, FileBarChart, ShieldCheck, LogOut, Menu, X,
+  LayoutDashboard, Home, Users, Church, CalendarCheck, Baby, Network, Wallet, CalendarDays, FileBarChart, ShieldCheck, LogOut, Menu, X, KeyRound,
 } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth, type Role } from "@/lib/auth";
 import { ROLES, labelOf } from "@/lib/constants";
@@ -34,6 +39,10 @@ export function AppShell({ children }: { children: ReactNode }) {
   useRealtimeSync();
   const { user, roles, has, isCongLeader, congId, loading } = useAuth();
   const [open, setOpen] = useState(false);
+  const [pwdOpen, setPwdOpen] = useState(false);
+  const [pwd, setPwd] = useState("");
+  const [pwdConfirm, setPwdConfirm] = useState("");
+  const [pwdBusy, setPwdBusy] = useState(false);
   const navigate = useNavigate();
   const qc = useQueryClient();
   if (loading) return <div className="grid min-h-screen place-items-center bg-background text-muted-foreground" role="status">Carregando acesso…</div>;
@@ -75,9 +84,14 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="border-t border-sidebar-border p-4">
         <p className="truncate text-sm font-medium text-sidebar-accent-foreground">{user?.email}</p>
         <p className="text-xs text-sidebar-foreground/70">{roles.length ? roles.map((r) => labelOf(ROLES, r)).join(", ") : "Sem perfil de acesso"}</p>
-        <button onClick={signOut} className="mt-3 flex items-center gap-2 text-xs font-medium text-sidebar-foreground/80 hover:text-sidebar-primary">
-          <LogOut className="size-3.5" /> Sair
-        </button>
+        <div className="mt-3 flex items-center justify-between gap-2">
+          <button onClick={() => setPwdOpen(true)} className="flex items-center gap-1.5 text-xs font-medium text-sidebar-foreground/80 hover:text-sidebar-primary">
+            <KeyRound className="size-3.5" /> Alterar senha
+          </button>
+          <button onClick={signOut} className="flex items-center gap-1.5 text-xs font-medium text-sidebar-foreground/80 hover:text-sidebar-primary">
+            <LogOut className="size-3.5" /> Sair
+          </button>
+        </div>
       </div>
     </nav>
   );
@@ -110,6 +124,51 @@ export function AppShell({ children }: { children: ReactNode }) {
           ) : children}
         </main>
       </div>
+      <Dialog open={pwdOpen} onOpenChange={setPwdOpen}>
+        <DialogContent className="sm:max-w-sm">
+          <DialogHeader>
+            <DialogTitle className="font-display">Alterar minha senha</DialogTitle>
+          </DialogHeader>
+          <form
+            className="space-y-4"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (pwd.length < 6) {
+                toast.error("A nova senha precisa ter pelo menos 6 caracteres");
+                return;
+              }
+              if (pwd !== pwdConfirm) {
+                toast.error("As senhas não coincidem");
+                return;
+              }
+              setPwdBusy(true);
+              const { error } = await supabase.auth.updateUser({ password: pwd });
+              setPwdBusy(false);
+              if (error) {
+                toast.error(error.message);
+                return;
+              }
+              toast.success("Senha alterada com sucesso!");
+              setPwd("");
+              setPwdConfirm("");
+              setPwdOpen(false);
+            }}
+          >
+            <div className="space-y-1.5">
+              <Label>Nova senha (mín. 6 caracteres)</Label>
+              <Input type="password" minLength={6} value={pwd} onChange={(e) => setPwd(e.target.value)} required />
+            </div>
+            <div className="space-y-1.5">
+              <Label>Confirmar nova senha</Label>
+              <Input type="password" minLength={6} value={pwdConfirm} onChange={(e) => setPwdConfirm(e.target.value)} required />
+            </div>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setPwdOpen(false)}>Cancelar</Button>
+              <Button type="submit" disabled={pwdBusy}>{pwdBusy ? "Salvando…" : "Salvar senha"}</Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

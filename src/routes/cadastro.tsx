@@ -134,7 +134,7 @@ function CadastroPage() {
           nome,
           email,
           senha,
-          data_nascimento: tipo === "lider" ? dataNascimento : undefined,
+          data_nascimento: dataNascimento,
           whatsapp,
           telefone,
           congregacao_id: tipo === "lider" ? congId : undefined,
@@ -309,15 +309,15 @@ function CadastroPage() {
                 <Label>WhatsApp (com DDD) *</Label>
                 <Input type="tel" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} placeholder="(11) 99999-9999" required />
               </div>
+              <div className="space-y-1.5">
+                <Label>Data de nascimento *</Label>
+                <Input type="date" value={dataNascimento} onChange={(e) => setDataNascimento(e.target.value)} required />
+              </div>
               {tipo === "lider" ? (
                 <>
                   <div className="space-y-1.5">
                     <Label>Telefone alternativo</Label>
                     <Input type="tel" value={telefone} onChange={(e) => setTelefone(e.target.value)} placeholder="(11) 99999-9999" />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label>Data de nascimento *</Label>
-                    <Input type="date" value={dataNascimento} onChange={(e) => setDataNascimento(e.target.value)} required />
                   </div>
                   <div className="space-y-1.5">
                     <Label>Assumiu a liderança em</Label>
@@ -326,12 +326,12 @@ function CadastroPage() {
                 </>
               ) : null}
               <div className="space-y-1.5">
-                <Label>E-mail para acesso ao sistema {tipo === "lider" ? "*" : "(opcional)"}</Label>
-                <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="seuemail@exemplo.com" required={tipo === "lider"} />
+                <Label>E-mail para acesso ao sistema *</Label>
+                <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="seuemail@exemplo.com" required />
               </div>
               <div className="space-y-1.5">
-                <Label>Senha de acesso (mín. 6 caracteres) {tipo === "lider" ? "*" : "(opcional)"}</Label>
-                <Input type="password" minLength={6} value={senha} onChange={(e) => setSenha(e.target.value)} placeholder="••••••" required={tipo === "lider"} />
+                <Label>Senha de acesso (mín. 6 caracteres) *</Label>
+                <Input type="password" minLength={6} value={senha} onChange={(e) => setSenha(e.target.value)} placeholder="••••••" required />
               </div>
               <div className="space-y-1.5 sm:col-span-2">
                 <Label>Observações / Disponibilidade</Label>
