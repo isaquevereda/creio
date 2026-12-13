@@ -3,7 +3,7 @@ import { FileDown, FileSpreadsheet } from "lucide-react";
 import { useList } from "@/lib/data";
 import { useAuth } from "@/lib/auth";
 import {
-  MEIO_CONTATO, STATUS_CONTATO, STATUS_LIDER, STATUS_PRESENCA, TIPO_ATIVIDADE, brl, daysSince, fmtDate, fmtDateTime, labelOf, DIAS_ALERTA_CONTATO,
+  MEIO_CONTATO, POSICAO_LIDER, STATUS_CONTATO, STATUS_LIDER, STATUS_PRESENCA, TIPO_ATIVIDADE, brl, daysSince, fmtDate, fmtDateTime, labelOf, DIAS_ALERTA_CONTATO,
 } from "@/lib/constants";
 import { expandOccurrences, frequency, lastContactByLeader } from "@/lib/metrics";
 import { exportExcel, exportPDF, type Col } from "@/lib/export";
@@ -25,7 +25,7 @@ function RelPage() {
 }
 
 function RelPageInner() {
-  const { canFinance, has } = useAuth();
+  const { canViewFinance, has } = useAuth();
   const cad = has("admin", "coord_geral", "coord_setorial", "secretaria");
   const lideres = useList("lideres", "*, congregacoes(nome)", "nome", true);
   const contatos = useList("contatos", "*, lideres(nome)", "data", false);
@@ -42,8 +42,8 @@ function RelPageInner() {
 
   const reps: Rep[] = [
     { title: "Todos os líderes", desc: "Cadastro completo dos líderes", show: cad,
-      cols: [{ key: "nome", label: "Nome" }, { key: "cong", label: "Congregação" }, { key: "whatsapp", label: "WhatsApp" }, { key: "pastor", label: "Pastor" }, { key: "qtd_adolescentes", label: "Adolescentes" }, { key: "status", label: "Situação" }, { key: "data_inicio", label: "Desde" }],
-      rows: () => L.map((l) => ({ ...l, cong: l.congregacoes?.nome, status: labelOf(STATUS_LIDER, l.status), data_inicio: fmtDate(l.data_inicio) })) },
+      cols: [{ key: "nome", label: "Nome" }, { key: "cong", label: "Congregação" }, { key: "posicao", label: "Posição" }, { key: "whatsapp", label: "WhatsApp" }, { key: "pastor", label: "Pastor" }, { key: "qtd_adolescentes", label: "Adolescentes" }, { key: "status", label: "Situação" }, { key: "data_inicio", label: "Desde" }],
+      rows: () => L.map((l) => ({ ...l, cong: l.congregacoes?.nome, posicao: labelOf(POSICAO_LIDER, l.posicao), status: labelOf(STATUS_LIDER, l.status), data_inicio: fmtDate(l.data_inicio) })) },
     { title: "Contatos realizados", desc: "Histórico completo de contatos", show: cad,
       cols: [{ key: "data", label: "Data" }, { key: "lider", label: "Líder" }, { key: "responsavel", label: "Responsável" }, { key: "assunto", label: "Assunto" }, { key: "meio", label: "Meio" }, { key: "respondeu", label: "Respondeu" }, { key: "status", label: "Status" }],
       rows: () => (contatos.data ?? []).map((c) => ({ ...c, data: fmtDate(c.data), lider: c.lideres?.nome, meio: labelOf(MEIO_CONTATO, c.meio), respondeu: c.respondeu ? "Sim" : "Não", status: labelOf(STATUS_CONTATO, c.status) })) },
@@ -67,7 +67,7 @@ function RelPageInner() {
     { title: "Eventos futuros", desc: "Próximos 90 dias", show: true,
       cols: [{ key: "data", label: "Data" }, { key: "titulo", label: "Atividade" }, { key: "tipo", label: "Tipo" }, { key: "cong", label: "Congregação" }],
       rows: () => expandOccurrences(atividades.data ?? [], new Date(), new Date(Date.now() + 90 * 86400000)).map((a) => ({ data: fmtDate(a.ocorrencia), titulo: a.titulo, tipo: labelOf(TIPO_ATIVIDADE, a.tipo), cong: a.congregacoes?.nome ?? "Setor" })) },
-    { title: "Relatório financeiro", desc: "Todas as movimentações do caixa", show: canFinance,
+    { title: "Relatório financeiro", desc: "Todas as movimentações do caixa", show: canViewFinance,
       cols: [{ key: "data", label: "Data" }, { key: "tipo", label: "Tipo" }, { key: "descricao", label: "Descrição" }, { key: "categoria", label: "Categoria" }, { key: "responsavel", label: "Responsável" }, { key: "forma_pagamento", label: "Forma" }, { key: "valor", label: "Valor" }, { key: "situacao", label: "Situação" }],
       rows: () => (movs.data ?? []).filter((m) => !m.congregacao_id).map((m) => ({ ...m, data: fmtDate(m.data), tipo: m.tipo === "entrada" ? "Entrada" : "Saída", valor: brl(m.valor) })) },
     { title: "Crescimento do setor", desc: "Evolução mensal de adolescentes (12 meses)", show: cad,

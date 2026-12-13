@@ -67,6 +67,8 @@ export type Database = {
       }
       adolescentes: {
         Row: {
+          batizado_aguas: string | null
+          batizado_espirito_santo: string | null
           congregacao_id: string | null
           created_at: string
           created_by: string | null
@@ -76,6 +78,8 @@ export type Database = {
           nascimento: string | null
           nome: string
           observacoes: string | null
+          responsavel_nome: string | null
+          responsavel_whatsapp: string | null
           situacao: string
         }
         ComputedFields: never
@@ -92,6 +96,8 @@ export type Database = {
           situacao?: string
         }
         Update: {
+          batizado_aguas?: string | null
+          batizado_espirito_santo?: string | null
           congregacao_id?: string | null
           created_at?: string
           created_by?: string | null
@@ -101,6 +107,8 @@ export type Database = {
           nascimento?: string | null
           nome?: string
           observacoes?: string | null
+          responsavel_nome?: string | null
+          responsavel_whatsapp?: string | null
           situacao?: string
         }
         Relationships: [
@@ -222,6 +230,7 @@ export type Database = {
           qtd_adolescentes: number
           qtd_auxiliares: number
           reunioes_adolescentes: string | null
+          situacao: string
           trabalhos_evangelisticos: string | null
         }
         ComputedFields: never
@@ -241,6 +250,7 @@ export type Database = {
           qtd_adolescentes?: number
           qtd_auxiliares?: number
           reunioes_adolescentes?: string | null
+          situacao?: string
           trabalhos_evangelisticos?: string | null
         }
         Update: {
@@ -259,6 +269,7 @@ export type Database = {
           qtd_adolescentes?: number
           qtd_auxiliares?: number
           reunioes_adolescentes?: string | null
+          situacao?: string
           trabalhos_evangelisticos?: string | null
         }
         Relationships: [
@@ -428,6 +439,7 @@ export type Database = {
           nome: string
           observacoes: string | null
           pastor: string | null
+          posicao: string
           qtd_adolescentes: number
           status: string
           telefone: string | null
@@ -443,6 +455,7 @@ export type Database = {
           nome: string
           observacoes?: string | null
           pastor?: string | null
+          posicao?: string
           qtd_adolescentes?: number
           status?: string
           telefone?: string | null
@@ -457,6 +470,7 @@ export type Database = {
           nome?: string
           observacoes?: string | null
           pastor?: string | null
+          posicao?: string
           qtd_adolescentes?: number
           status?: string
           telefone?: string | null

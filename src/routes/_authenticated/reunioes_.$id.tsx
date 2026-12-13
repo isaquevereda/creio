@@ -1,7 +1,10 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, UserPlus } from "lucide-react";
-import { useList, useSave, useRemove } from "@/lib/data";
+import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { useList, useSave } from "@/lib/data";
 import { useAuth } from "@/lib/auth";
 import { STATUS_PRESENCA, labelOf, toneOf, fmtDate, fmtDateTime } from "@/lib/constants";
 import { EntityDialog, Panel, Pill, Stat, Empty } from "@/components/app/ui-kit";
@@ -15,12 +18,13 @@ export const Route = createFileRoute("/_authenticated/reunioes_/$id")({
 function ReuniaoPage() {
   const { id } = Route.useParams();
   const { user, isGeneral, liderId } = useAuth();
+  const qc = useQueryClient();
   const reunioes = useList("reunioes");
   const lideres = useList("lideres", "id,nome,status,congregacoes(nome)", "nome", true);
   const presencas = useList("presencas");
   const save = useSave("presencas", "Presença atualizada");
-  const del = useRemove("presencas");
   const [just, setJust] = useState<Record<string, unknown> | null>(null);
+  const [adding, setAdding] = useState(false);
 
   const r = reunioes.data?.find((x) => x.id === id);
   if (!r) return <Empty>{reunioes.isLoading ? "Carregando…" : "Reunião não encontrada."}</Empty>;
@@ -31,7 +35,23 @@ function ReuniaoPage() {
 
   const addAll = async () => {
     const novos = (lideres.data ?? []).filter((l) => l.status === "ativo" && !inList.has(l.id));
-    for (const l of novos) await save.mutateAsync({ reuniao_id: id, lider_id: l.id, status: "aguardando" });
+    if (novos.length === 0) {
+      toast.info("Todos os líderes ativos já estão na lista");
+      return;
+    }
+    setAdding(true);
+    try {
+      const rows = novos.map((l) => ({ reuniao_id: id, lider_id: l.id, status: "aguardando" }));
+      const { error } = await supabase.from("presencas").insert(rows);
+      if (error) throw error;
+      await qc.invalidateQueries({ queryKey: ["presencas"] });
+      await qc.invalidateQueries({ queryKey: ["reunioes"] });
+      toast.success(`${novos.length} líder(es) adicionado(s)`);
+    } catch (e: unknown) {
+      toast.error(e instanceof Error ? e.message : "Erro ao adicionar líderes");
+    } finally {
+      setAdding(false);
+    }
   };
 
   const setStatus = (p: Record<string, any>, status: string) => {
@@ -52,7 +72,7 @@ function ReuniaoPage() {
       </div>
       <div className="grid gap-6 lg:grid-cols-3">
         <Panel title="Pauta"><p className="whitespace-pre-wrap text-sm">{r.pauta || "—"}</p></Panel>
-        <Panel className="lg:col-span-2" title="Participantes e presença" action={isGeneral && <Button size="sm" onClick={addAll}><UserPlus /> Adicionar líderes ativos</Button>}>
+        <Panel className="lg:col-span-2" title="Participantes e presença" action={isGeneral && <Button size="sm" disabled={adding} onClick={addAll}><UserPlus /> {adding ? "Adicionando…" : "Adicionar líderes ativos"}</Button>}>
           {pres.length === 0 && <Empty>Nenhum participante. Adicione os líderes ativos.</Empty>}
           <ul className="divide-y">
             {pres.map((p) => {
@@ -71,7 +91,6 @@ function ReuniaoPage() {
                       <select className="h-8 rounded-md border border-input bg-background px-2 text-sm" value={p.status} onChange={(e) => setStatus(p, e.target.value)}>
                         {STATUS_PRESENCA.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
                       </select>
-                      <button className="text-xs text-destructive hover:underline" onClick={() => del.mutate(p.id)}>Remover</button>
                     </div>
                   ) : p.lider_id === liderId ? (
                     <div className="flex items-center gap-2">

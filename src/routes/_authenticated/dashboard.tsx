@@ -25,8 +25,9 @@ function Dashboard() {
 }
 
 function DashboardFull() {
-  const { canFinance, user } = useAuth();
+  const { canViewFinance, user } = useAuth();
   const congs = useList("congregacoes", "id,nome,qtd_adolescentes");
+  const adol = useList("adolescentes", "id,situacao");
   const lideres = useList("lideres", "id,nome,status,congregacoes(nome)");
   const equipe = useList("equipe", "id,categoria,status");
   const contatos = useList("contatos", "lider_id,data,status,created_at");
@@ -40,6 +41,7 @@ function DashboardFull() {
   const last = lastContactByLeader(contatos.data ?? []);
   const semContato = L.filter((l) => l.status === "ativo" && ["sem_contato", "atrasado"].includes(leaderAlert(last.get(l.id)) ?? ""));
   const totalAdol = C.reduce((s, c) => s + (c.qtd_adolescentes ?? 0), 0);
+  const realAdol = (adol.data ?? []).filter((a) => a.situacao === "ativo").length;
   const coords = (equipe.data ?? []).filter((e) => e.categoria === "coordenacao" && e.status === "ativo").length;
   const now = new Date();
   const proxReunioes = (reunioes.data ?? []).filter((r) => new Date(r.data) >= now).slice(0, 5);
@@ -58,12 +60,12 @@ function DashboardFull() {
         <Stat label="Congregações" value={C.length} icon={<Church className="size-4" />} />
         <Stat label="Líderes" value={L.length} icon={<Users className="size-4" />} />
         <Stat label="Líderes ativos" value={L.filter((l) => l.status === "ativo").length} icon={<UserCheck className="size-4" />} tone="success" />
-        <Stat label="Adolescentes" value={totalAdol} icon={<Baby className="size-4" />} tone="info" />
+        <Stat label="Adolescentes (real / base)" value={`${realAdol} / ${totalAdol}`} hint={`Base estimada: ${totalAdol}`} icon={<Baby className="size-4" />} tone="info" />
         <Stat label="Coord. setoriais" value={coords} icon={<Network className="size-4" />} tone="warning" />
         <Stat label="Sem contato recente" value={semContato.length} icon={<AlertTriangle className="size-4" />} tone={semContato.length ? "danger" : "success"} />
       </div>
 
-      {canFinance && (
+      {canViewFinance && (
         <div className="mb-6 grid gap-4 lg:grid-cols-4">
           <div className="rounded-xl bg-brand p-5 text-primary-foreground shadow-card">
             <p className="flex items-center gap-2 text-xs uppercase tracking-wide text-primary-foreground/70"><Wallet className="size-4" /> Caixa geral do CREIO</p>
@@ -121,7 +123,7 @@ function DashboardFull() {
             <ul className="divide-y text-sm">{ultimas.map((a) => <li key={a.id} className="py-2"><span className="font-medium">{a.titulo}</span><p className="text-xs text-muted-foreground">{fmtDate(a.data)} · {a.congregacoes?.nome ?? "Setor"}</p></li>)}</ul>
           )}
         </Panel>
-        {canFinance && (
+        {canViewFinance && (
           <Panel title="Fluxo de caixa" className="lg:col-span-2">
             <div className="h-56"><ResponsiveContainer><BarChart data={flow}><CartesianGrid strokeDasharray="3 3" stroke="var(--border)" /><XAxis dataKey="mes" fontSize={11} /><YAxis fontSize={11} /><Tooltip formatter={(v) => brl(Number(v))} /><Bar dataKey="entradas" name="Entradas" fill="var(--chart-3)" radius={[4, 4, 0, 0]} /><Bar dataKey="saidas" name="Saídas" fill="var(--chart-5)" radius={[4, 4, 0, 0]} /></BarChart></ResponsiveContainer></div>
           </Panel>

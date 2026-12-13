@@ -2,14 +2,13 @@ import { describe, expect, it } from "vitest";
 import { activityPayload, canManageActivity, congregationMenuAllows, homeForRoles } from "@/lib/access";
 
 describe("ambientes atribuídos pela administração", () => {
-  it("menu do líder de congregação não inclui Líderes", () => {
-    expect(congregationMenuAllows("/lideres")).toBe(false);
+  it("menu do líder de congregação não inclui acessos setoriais", () => {
+    for (const path of ["/dashboard", "/lideres", "/congregacoes", "/organograma", "/financeiro", "/relatorios", "/usuarios"]) {
+      expect(congregationMenuAllows(path)).toBe(false);
+    }
   });
-  it("menu do líder de congregação não inclui Congregações", () => {
-    expect(congregationMenuAllows("/congregacoes")).toBe(false);
-  });
-  it("mantém o painel Minha congregação e os demais módulos do líder", () => {
-    for (const path of ["/minha-congregacao", "/reunioes", "/adolescentes", "/organograma", "/financeiro", "/calendario"]) {
+  it("mantém o painel Minha congregação e os módulos locais do líder", () => {
+    for (const path of ["/minha-congregacao", "/reunioes", "/adolescentes", "/calendario"]) {
       expect(congregationMenuAllows(path)).toBe(true);
     }
   });

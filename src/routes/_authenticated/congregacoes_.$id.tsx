@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, CalendarPlus, TrendingUp } from "lucide-react";
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 import { useList, useRemove, useSave } from "@/lib/data";
-import { RECORRENCIA, STATUS_LIDER, TIPO_ATIVIDADE, labelOf, toneOf, fmtDate } from "@/lib/constants";
+import { POSICAO_LIDER, RECORRENCIA, SITUACAO_CONG, STATUS_LIDER, TIPO_ATIVIDADE, labelOf, toneOf, fmtDate } from "@/lib/constants";
 import { expandOccurrences } from "@/lib/metrics";
 import { EntityDialog, Panel, Pill, Stat, Empty, type Field } from "@/components/app/ui-kit";
 import { Button } from "@/components/ui/button";
@@ -27,9 +27,8 @@ export const atividadeFields = (congs?: { id: string; nome: string }[]): Field[]
 
 function CongProfile() {
   const { id } = Route.useParams();
-  const congs = useList("congregacoes", "*, equipe(nome)");
-  const coords = useList("equipe", "id,nome,categoria", "nome", true);
-  const lideres = useList("lideres", "id,nome,status,congregacao_id,whatsapp");
+  const congs = useList("congregacoes", "*");
+  const lideres = useList("lideres", "*");
   const atividades = useList("atividades", "*", "data", true);
   const contagens = useList("contagens", "*", "data", true);
   const saveCong = useSave("congregacoes", "Congregação atualizada");
@@ -45,7 +44,9 @@ function CongProfile() {
   if (congs.isLoading) return <Empty>Carregando…</Empty>;
   if (!c) return <Empty>Congregação não encontrada ou sem permissão.</Empty>;
 
-  const myLid = (lideres.data ?? []).filter((l) => l.congregacao_id === id);
+  const myLid = (lideres.data ?? [])
+    .filter((l) => l.congregacao_id === id)
+    .sort((a, b) => (a.posicao ?? "1").localeCompare(b.posicao ?? "1"));
   const myAt = (atividades.data ?? []).filter((a) => a.congregacao_id === id);
   const h = congHealth(id, atividades.data ?? [], lideres.data ?? []);
   const now = new Date();
@@ -64,9 +65,12 @@ function CongProfile() {
         <div>
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="text-2xl font-bold">{c.nome}</h1>
-            {h.regular ? <Pill tone="success">Trabalho regular</Pill> : <Pill tone="warning">Precisa de acompanhamento</Pill>}
+            {(() => {
+              const sit = c.situacao || (h.regular ? "regular" : myLid.some((l) => l.status === "ativo") ? "acompanhar" : "sem_lider");
+              return <Pill tone={toneOf(SITUACAO_CONG, sit)}>{labelOf(SITUACAO_CONG, sit)}</Pill>;
+            })()}
           </div>
-          <p className="mt-1 text-sm text-primary-foreground/80">{c.endereco ?? "Endereço não informado"} · Pastor: {c.pastor ?? "—"} · Coordenador: {c.equipe?.nome ?? "—"}</p>
+          <p className="mt-1 text-sm text-primary-foreground/80">{c.endereco ?? "Endereço não informado"} · Pastor: {c.pastor ?? "—"}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button variant="secondary" onClick={() => setCOpen(true)}><TrendingUp /> Atualizar quantidade</Button>
@@ -78,7 +82,7 @@ function CongProfile() {
         <Stat label="Adolescentes" value={c.qtd_adolescentes} />
         <Stat label="Auxiliares" value={c.qtd_auxiliares} />
         <Stat label="Rotinas recorrentes" value={h.recorrentes} tone={h.recorrentes ? "success" : "warning"} />
-        <Stat label="Atividades (30 dias)" value={h.proximas} tone={h.proximas ? "success" : "warning"} />
+        <Stat label="Atividades (30 dias)" value={h.proximas} tone={h.proximas ? "success" : "warning"} hint={proximas[0] ? `Próx.: ${fmtDate(proximas[0].ocorrencia)} · ${proximas[0].titulo}` : "Nenhum trabalho previsto"} />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
@@ -134,9 +138,12 @@ function CongProfile() {
             <ul className="space-y-2">
               {myLid.map((l) => (
                 <li key={l.id}>
-                  <Link to="/lideres/$id" params={{ id: l.id }} className="flex items-center justify-between rounded-lg border p-3 text-sm hover:bg-muted">
+                  <Link to="/lideres/$id" params={{ id: l.id }} className="flex items-center justify-between gap-2 rounded-lg border p-3 text-sm hover:bg-muted">
                     <span className="font-medium">{l.nome}</span>
-                    <Pill tone={toneOf(STATUS_LIDER, l.status)}>{labelOf(STATUS_LIDER, l.status)}</Pill>
+                    <div className="flex items-center gap-1.5">
+                      <Pill tone={toneOf(POSICAO_LIDER, l.posicao)}>{labelOf(POSICAO_LIDER, l.posicao)}</Pill>
+                      <Pill tone={toneOf(STATUS_LIDER, l.status)}>{labelOf(STATUS_LIDER, l.status)}</Pill>
+                    </div>
                   </Link>
                 </li>
               ))}
@@ -152,7 +159,7 @@ function CongProfile() {
         </div>
       </div>
 
-      <EntityDialog open={eOpen} onOpenChange={setEOpen} title="Editar congregação" fields={congFields((coords.data ?? []).filter((x) => x.categoria === "coordenacao"))} initial={c} saving={saveCong.isPending}
+      <EntityDialog open={eOpen} onOpenChange={setEOpen} title="Editar congregação" fields={congFields()} initial={c} saving={saveCong.isPending}
         onSubmit={async (v) => { await saveCong.mutateAsync(v); setEOpen(false); }} />
       <EntityDialog open={aOpen} onOpenChange={setAOpen} title={aEdit?.id ? "Editar atividade" : "Nova atividade"} fields={atividadeFields()} initial={aEdit} saving={saveAt.isPending}
         onSubmit={async (v) => { await saveAt.mutateAsync({ ...v, congregacao_id: id }); setAOpen(false); }} />

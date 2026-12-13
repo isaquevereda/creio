@@ -38,23 +38,20 @@ function AuthPage() {
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
       <div className="hidden flex-col justify-between bg-brand p-12 text-primary-foreground lg:flex">
-        <div className="flex items-center gap-3">
-          <div className="grid size-11 place-items-center rounded-xl bg-accent font-display text-xl font-black text-accent-foreground">C</div>
-          <span className="font-display text-lg font-bold tracking-wide">GESTÃO CREIO</span>
+        <div className="inline-flex w-fit rounded-2xl bg-white px-5 py-3 shadow-md">
+          <img src="/creio-logo.png" alt="CREIO São Bernardo do Campo" className="h-14 w-auto object-contain" />
         </div>
         <div>
-          <h1 className="font-display text-4xl font-bold leading-tight">DASHBOARD CREIO GERAL SBC</h1>
+          <h1 className="font-display text-4xl font-bold leading-tight">GESTÃO SETORIAL CREIO SBC</h1>
+          <p className="mt-3 text-sm text-primary-foreground/80">Plataforma integrada de congregações, líderes, adolescentes e equipe do setor.</p>
         </div>
-        <p className="text-xs text-primary-foreground/60">© CREIO — Gestão setorial</p>
+        <p className="text-xs text-primary-foreground/60">© CREIO São Bernardo do Campo — Gestão setorial</p>
       </div>
       <div className="flex items-center justify-center p-6">
         <div className="w-full max-w-sm space-y-6">
-          <div className="flex flex-col gap-4 lg:hidden">
-            <div className="flex items-center gap-3">
-              <div className="grid size-10 place-items-center rounded-xl bg-brand font-display text-lg font-black text-primary-foreground">C</div>
-              <span className="font-display text-base font-bold tracking-wide">GESTÃO CREIO</span>
-            </div>
-            <h1 className="font-display text-3xl font-bold leading-tight">DASHBOARD CREIO GERAL SBC</h1>
+          <div className="flex flex-col items-center gap-3 lg:hidden">
+            <img src="/creio-logo.png" alt="CREIO São Bernardo do Campo" className="h-14 w-auto object-contain" />
+            <h1 className="text-center font-display text-2xl font-bold leading-tight">GESTÃO CREIO SBC</h1>
           </div>
           <form onSubmit={submit} className="w-full max-w-sm space-y-4">
             <div>

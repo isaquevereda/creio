@@ -4,11 +4,12 @@ import { ArrowLeft, MessageSquarePlus, Phone, MapPin, Church } from "lucide-reac
 import { useList, useRemove, useSave } from "@/lib/data";
 import { useAuth } from "@/lib/auth";
 import {
-  MEIO_CONTATO, STATUS_CONTATO, STATUS_LIDER, STATUS_PRESENCA, labelOf, toneOf, fmtDate, fmtDateTime, daysSince, DIAS_ALERTA_CONTATO,
+  MEIO_CONTATO, POSICAO_LIDER, STATUS_CONTATO, STATUS_LIDER, STATUS_PRESENCA, labelOf, toneOf, fmtDate, fmtDateTime, daysSince, DIAS_ALERTA_CONTATO,
 } from "@/lib/constants";
+import { useQueryClient } from "@tanstack/react-query";
 import { EntityDialog, Panel, Pill, Stat, Empty, type Field } from "@/components/app/ui-kit";
 import { Button } from "@/components/ui/button";
-import { liderFields } from "./lideres";
+import { liderFields, syncSecondLeader } from "./lideres";
 
 export const Route = createFileRoute("/_authenticated/lideres_/$id")({
   head: () => ({ meta: [{ title: "Perfil do líder — Gestão CREIO" }, { name: "description", content: "Perfil, histórico de contatos e presença do líder." }, { property: "og:title", content: "Perfil do líder — Gestão CREIO" }, { property: "og:description", content: "Perfil, histórico de contatos e presença do líder." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
@@ -29,6 +30,7 @@ const contatoFields: Field[] = [
 function LiderProfile() {
   const { id } = Route.useParams();
   const { user, isGeneral, has, isCongLeader } = useAuth();
+  const qc = useQueryClient();
   const lideres = useList("lideres", "*, congregacoes(id, nome, endereco)");
   const congs = useList("congregacoes", "id,nome", "nome", true);
   const contatos = useList("contatos", "*", "data", false);
@@ -44,6 +46,10 @@ function LiderProfile() {
   if (lideres.isLoading) return <Empty>Carregando…</Empty>;
   if (!l) return <Empty>Líder não encontrado ou sem permissão de acesso.</Empty>;
 
+  const segundo = l.congregacao_id
+    ? (lideres.data ?? []).find((x) => x.congregacao_id === l.congregacao_id && x.posicao === "2" && x.id !== l.id) ?? null
+    : null;
+
   const hist = (contatos.data ?? []).filter((c) => c.lider_id === id).sort((a, b) => (b.data + b.created_at).localeCompare(a.data + a.created_at));
   const pres = (presencas.data ?? []).filter((p) => p.lider_id === id).sort((a, b) => (b.reunioes?.data ?? "").localeCompare(a.reunioes?.data ?? ""));
   const valid = pres.filter((p) => p.status !== "aguardando");
@@ -58,6 +64,7 @@ function LiderProfile() {
         <div>
           <div className="flex items-center gap-3">
             <h1 className="text-2xl font-bold">{l.nome}</h1>
+            <Pill tone={toneOf(POSICAO_LIDER, l.posicao)}>{labelOf(POSICAO_LIDER, l.posicao)}</Pill>
             <Pill tone={toneOf(STATUS_LIDER, l.status)}>{labelOf(STATUS_LIDER, l.status)}</Pill>
           </div>
           <div className="mt-2 flex flex-wrap gap-4 text-sm text-primary-foreground/80">
@@ -116,6 +123,8 @@ function LiderProfile() {
         <div className="space-y-6">
           <Panel title="Informações">
             <dl className="space-y-2 text-sm">
+              <div className="flex justify-between gap-2"><dt className="text-muted-foreground">Posição</dt><dd>{labelOf(POSICAO_LIDER, l.posicao)}</dd></div>
+              {segundo && <div className="flex justify-between gap-2"><dt className="text-muted-foreground">2º Líder</dt><dd><Link to="/lideres/$id" params={{ id: segundo.id }} className="text-primary hover:underline">{segundo.nome}</Link></dd></div>}
               <div className="flex justify-between gap-2"><dt className="text-muted-foreground">Telefone</dt><dd>{l.telefone ?? "—"}</dd></div>
               <div className="flex justify-between gap-2"><dt className="text-muted-foreground">Pastor</dt><dd>{l.pastor ?? "—"}</dd></div>
               <div><dt className="text-muted-foreground">Observações</dt><dd className="mt-1 whitespace-pre-wrap">{l.observacoes ?? "—"}</dd></div>
@@ -153,11 +162,20 @@ function LiderProfile() {
         onOpenChange={setLOpen}
         title="Editar líder"
         fields={liderFields(congs.data ?? [])}
-        initial={l}
+        initial={{ ...l, segundo_lider_nome: segundo?.nome ?? "", segundo_lider_whatsapp: segundo?.whatsapp ?? "" }}
         saving={saveLider.isPending}
         onSubmit={async (v) => {
-          const { congregacoes: _c, ...rest } = v as Record<string, unknown>;
+          const { congregacoes: _c, segundo_lider_nome, segundo_lider_whatsapp, ...rest } = v as Record<string, unknown>;
           await saveLider.mutateAsync(rest);
+          await syncSecondLeader(
+            rest.congregacao_id as string | null,
+            rest.pastor as string | null,
+            rest.qtd_adolescentes as number | null,
+            segundo_lider_nome as string | null,
+            segundo_lider_whatsapp as string | null,
+            segundo?.id,
+          );
+          await qc.invalidateQueries({ queryKey: ["lideres"] });
           setLOpen(false);
         }}
       />

@@ -52,9 +52,25 @@ function ReunioesPage() {
         onDelete={isGeneral ? (r) => del.mutate(r.id) : undefined}
         cols={[
           { key: "titulo", label: "Reunião", render: (r) => <span className="font-semibold">{r.titulo}</span> },
-          { key: "data", label: "Data", text: (r) => fmtDateTime(r.data) },
+          { key: "data", label: "Data", text: (r) => fmtDateTime(r.data), render: (r) => fmtDateTime(r.data) },
           { key: "local", label: "Local", text: (r) => r.local ?? "" },
-          ...(isCongLeader ? [{ key: "minha", label: "Minha presença", text: (r: any) => statusLabel(myStatus(r.id)), render: (r: any) => <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${statusClass(myStatus(r.id))}`}>{statusLabel(myStatus(r.id))}</span> }] : [{ key: "pres", label: "Presentes", text: (r: any) => `${(r.presencas ?? []).filter((p: { status: string }) => p.status === "presente").length} / ${(r.presencas ?? []).length}` }]),
+          ...(isCongLeader
+            ? [{ key: "minha", label: "Minha presença", text: (r: any) => statusLabel(myStatus(r.id)), render: (r: any) => <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${statusClass(myStatus(r.id))}`}>{statusLabel(myStatus(r.id))}</span> }]
+            : [{
+                key: "pres",
+                label: "Presentes",
+                text: (r: any) => `${(r.presencas ?? []).filter((p: { status: string }) => p.status === "presente").length} / ${(r.presencas ?? []).length}`,
+                render: (r: any) => {
+                  const total = (r.presencas ?? []).length;
+                  const presCount = (r.presencas ?? []).filter((p: { status: string }) => p.status === "presente").length;
+                  return (
+                    <div className="flex items-center gap-3">
+                      <span>{presCount} / {total}</span>
+                      <span className="rounded-md bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">Fazer chamada →</span>
+                    </div>
+                  );
+                },
+              }]),
         ]}
       />
       {isCongLeader ? (
@@ -75,7 +91,7 @@ function ReunioesPage() {
           exportTitle="Frequência dos líderes"
           cols={[
             { key: "nome", label: "Líder" },
-            { key: "cong", label: "Congregação", text: (r) => r.congregacoes?.nome ?? "" },
+            { key: "cong", label: "Congregação", text: (r) => r.congregacoes?.nome ?? "", render: (r) => r.congregacoes?.nome ?? "—" },
             { key: "total", label: "Reuniões", text: (r) => String(r.total) },
             { key: "presente", label: "Presenças", text: (r) => String(r.presente) },
             { key: "justificada", label: "Faltas justif.", text: (r) => String(r.justificada) },

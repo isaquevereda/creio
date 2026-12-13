@@ -1,11 +1,15 @@
 import { useMemo, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle, Link2 } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 import { useList, useRemove, useSave } from "@/lib/data";
 import { useAuth } from "@/lib/auth";
 import { STATUS_LIDER, labelOf, toneOf, fmtDate, daysSince, STATUS_CONTATO } from "@/lib/constants";
 import { lastContactByLeader, leaderAlert } from "@/lib/metrics";
-import { DataTable, EntityDialog, NewButton, PageHeader, Pill, type Field } from "@/components/app/ui-kit";
+import { DataTable, Empty, EntityDialog, NewButton, PageHeader, Pill, type Field } from "@/components/app/ui-kit";
 
 export const Route = createFileRoute("/_authenticated/lideres")({
   head: () => ({ meta: [{ title: "Líderes — Gestão CREIO" }, { name: "description", content: "Cadastro e acompanhamento dos líderes de adolescentes." }, { property: "og:title", content: "Líderes — Gestão CREIO" }, { property: "og:description", content: "Cadastro e acompanhamento dos líderes de adolescentes." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
@@ -14,7 +18,7 @@ export const Route = createFileRoute("/_authenticated/lideres")({
 
 export function liderFields(congs: { id: string; nome: string }[]): Field[] {
   return [
-    { name: "nome", label: "Nome completo", required: true, full: true },
+    { name: "nome", label: "Nome do 1º líder", required: true, full: true },
     { name: "telefone", label: "Telefone", type: "tel" },
     { name: "whatsapp", label: "WhatsApp", type: "tel" },
     { name: "congregacao_id", label: "Igreja / congregação", type: "select", options: congs.map((c) => ({ value: c.id, label: c.nome })) },
@@ -22,8 +26,47 @@ export function liderFields(congs: { id: string; nome: string }[]): Field[] {
     { name: "qtd_adolescentes", label: "Quantidade de adolescentes", type: "number" },
     { name: "data_inicio", label: "Assumiu a liderança em", type: "date" },
     { name: "status", label: "Situação", type: "select", options: STATUS_LIDER, required: true },
+    { name: "segundo_lider_nome", label: "2º Líder (opcional)" },
+    { name: "segundo_lider_whatsapp", label: "WhatsApp do 2º líder (opcional)", type: "tel" },
     { name: "observacoes", label: "Observações gerais", type: "textarea" },
   ];
+}
+
+export async function syncSecondLeader(
+  congregacaoId: string | null | undefined,
+  pastor: string | null | undefined,
+  qtdAdolescentes: number | null | undefined,
+  segundoNome: string | null | undefined,
+  segundoWhatsapp: string | null | undefined,
+  existingSecondId?: string,
+) {
+  const nome = typeof segundoNome === "string" ? segundoNome.trim() : "";
+  const whatsapp = typeof segundoWhatsapp === "string" && segundoWhatsapp.trim() ? segundoWhatsapp.trim() : null;
+  if (!congregacaoId) return;
+
+  if (!nome) {
+    if (existingSecondId) {
+      await supabase.from("lideres").delete().eq("id", existingSecondId);
+    }
+    return;
+  }
+
+  if (existingSecondId) {
+    await supabase
+      .from("lideres")
+      .update({ nome, whatsapp, pastor: pastor ?? null, qtd_adolescentes: Number(qtdAdolescentes ?? 0) })
+      .eq("id", existingSecondId);
+  } else {
+    await supabase.from("lideres").insert({
+      nome,
+      whatsapp,
+      congregacao_id: congregacaoId,
+      pastor: pastor ?? null,
+      qtd_adolescentes: Number(qtdAdolescentes ?? 0),
+      posicao: "2",
+      status: "ativo",
+    });
+  }
 }
 
 const ALERT_OPTS = [
@@ -35,6 +78,13 @@ const ALERT_OPTS = [
 
 function LideresPage() {
   const { isGeneral, isCongLeader } = useAuth();
+  if (isCongLeader) return <Empty>Os acessos setoriais são exclusivos da coordenação e equipe do setor.</Empty>;
+  return <LideresPageInner isGeneral={isGeneral} />;
+}
+
+function LideresPageInner({ isGeneral }: { isGeneral: boolean }) {
+  const isCongLeader = false;
+  const qc = useQueryClient();
   const lideres = useList("lideres", "*, congregacoes(nome, endereco)", "nome", true);
   const congs = useList("congregacoes", "id,nome", "nome", true);
   const contatos = useList("contatos", "lider_id,data,status,created_at");
@@ -45,18 +95,55 @@ function LideresPage() {
   const navigate = useNavigate();
 
   const last = useMemo(() => lastContactByLeader(contatos.data ?? []), [contatos.data]);
-  const rows = (lideres.data ?? []).map((l) => {
-    const lc = last.get(l.id);
-    return { ...l, _last: lc, _alert: leaderAlert(lc) ?? "ok" };
-  });
+  const allLideres = lideres.data ?? [];
+  const secondByCong = useMemo(() => {
+    const map = new Map<string, (typeof allLideres)[number]>();
+    for (const l of allLideres) {
+      if (l.posicao === "2" && l.congregacao_id) map.set(l.congregacao_id, l);
+    }
+    return map;
+  }, [allLideres]);
+
+  const rows = allLideres
+    .filter((l) => l.posicao !== "2")
+    .map((l) => {
+      const lc = last.get(l.id);
+      const segundo = l.congregacao_id ? secondByCong.get(l.congregacao_id) ?? null : null;
+      return { ...l, _last: lc, _alert: leaderAlert(lc) ?? "ok", _segundo: segundo };
+    });
   const alertCount = rows.filter((r) => r._alert !== "ok" && r.status === "ativo").length;
+
+  const openEdit = (r: (typeof rows)[number]) => {
+    setEdit({
+      ...r,
+      segundo_lider_nome: r._segundo?.nome ?? "",
+      segundo_lider_whatsapp: r._segundo?.whatsapp ?? "",
+      _existingSecondId: r._segundo?.id,
+    });
+    setOpen(true);
+  };
 
   return (
     <>
       <PageHeader
         title="Líderes das congregações"
         subtitle="Perfis, situação e acompanhamento de relacionamento"
-        actions={!isCongLeader && <NewButton onClick={() => { setEdit({ status: "ativo" }); setOpen(true); }}>Novo líder</NewButton>}
+        actions={
+          !isCongLeader && (
+            <>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  navigator.clipboard.writeText(`${window.location.origin}/cadastro`);
+                  toast.success("Link de cadastro copiado!");
+                }}
+              >
+                <Link2 /> Copiar link de cadastro
+              </Button>
+              <NewButton onClick={() => { setEdit({ status: "ativo" }); setOpen(true); }}>Novo líder</NewButton>
+            </>
+          )
+        }
       />
       {alertCount > 0 && (
         <div className="mb-4 flex items-center gap-3 rounded-xl border border-warning/50 bg-warning/15 p-4 text-sm text-warning-foreground">
@@ -68,7 +155,7 @@ function LideresPage() {
         rows={rows}
         exportTitle="Relatório de líderes"
         onRowClick={(r) => navigate({ to: "/lideres/$id", params: { id: r.id } })}
-        onEdit={isCongLeader ? undefined : (r) => { setEdit(r); setOpen(true); }}
+        onEdit={isCongLeader ? undefined : openEdit}
         onDelete={isGeneral ? (r) => del.mutate(r.id) : undefined}
         filters={[
           { key: "status", label: "Situação", options: STATUS_LIDER },
@@ -76,7 +163,8 @@ function LideresPage() {
           { key: "_alert", label: "Acompanhamento", options: ALERT_OPTS },
         ]}
         cols={[
-          { key: "nome", label: "Nome", render: (r) => <span className="font-semibold text-foreground">{r.nome}</span> },
+          { key: "nome", label: "1º Líder", render: (r) => <span className="font-semibold text-foreground">{r.nome}</span> },
+          { key: "segundo", label: "2º Líder", text: (r) => r._segundo?.nome ?? "", render: (r) => r._segundo ? <span className="text-foreground">{r._segundo.nome}</span> : <span className="text-muted-foreground">—</span> },
           { key: "congregacao", label: "Congregação", text: (r) => r.congregacoes?.nome ?? "", render: (r) => r.congregacoes?.nome ?? "—" },
           { key: "whatsapp", label: "WhatsApp", text: (r) => r.whatsapp ?? "" },
           { key: "qtd_adolescentes", label: "Adolesc.", text: (r) => String(r.qtd_adolescentes) },
@@ -105,7 +193,20 @@ function LideresPage() {
         fields={liderFields(congs.data ?? [])}
         initial={edit}
         saving={save.isPending}
-        onSubmit={async (v) => { await save.mutateAsync(v); setOpen(false); }}
+        onSubmit={async (v) => {
+          const { segundo_lider_nome, segundo_lider_whatsapp, ...main } = v;
+          await save.mutateAsync({ ...main, posicao: "1" });
+          await syncSecondLeader(
+            main.congregacao_id as string | null,
+            main.pastor as string | null,
+            main.qtd_adolescentes as number | null,
+            segundo_lider_nome as string | null,
+            segundo_lider_whatsapp as string | null,
+            edit?._existingSecondId as string | undefined,
+          );
+          await qc.invalidateQueries({ queryKey: ["lideres"] });
+          setOpen(false);
+        }}
       />
     </>
   );

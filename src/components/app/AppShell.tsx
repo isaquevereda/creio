@@ -15,15 +15,16 @@ import { congregationMenuAllows } from "@/lib/access";
 type Item = { to: string; label: string; icon: typeof Users; roles?: Role[] };
 const STAFF: Role[] = ["admin", "coord_geral", "coord_setorial", "secretaria", "tesouraria", "equipe"];
 const LC: Role[] = ["lider_cong"];
+const SECTOR_ALL: Role[] = [...STAFF, "colaborador"];
 const NAV: Item[] = [
   { to: "/minha-congregacao", label: "Minha congregação", icon: Home, roles: LC },
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard, roles: STAFF },
-  { to: "/lideres", label: "Líderes", icon: Users, roles: ["admin", "coord_geral", "coord_setorial", "secretaria", "colaborador", "lider_cong"] },
-  { to: "/congregacoes", label: "Congregações", icon: Church, roles: ["admin", "coord_geral", "coord_setorial", "secretaria", "colaborador", "lider_cong"] },
+  { to: "/lideres", label: "Líderes", icon: Users, roles: SECTOR_ALL },
+  { to: "/congregacoes", label: "Congregações", icon: Church, roles: SECTOR_ALL },
   { to: "/reunioes", label: "Reuniões e presença", icon: CalendarCheck },
-  { to: "/adolescentes", label: "Adolescentes", icon: Baby, roles: ["admin", "coord_geral", "coord_setorial", "secretaria", "colaborador", "lider_cong"] },
-  { to: "/organograma", label: "Organograma e liderança", icon: Network },
-  { to: "/financeiro", label: "Financeiro", icon: Wallet, roles: ["admin", "coord_geral", "tesouraria", "lider_cong"] },
+  { to: "/adolescentes", label: "Adolescentes", icon: Baby, roles: [...SECTOR_ALL, "lider_cong"] },
+  { to: "/organograma", label: "Organograma e liderança", icon: Network, roles: STAFF },
+  { to: "/financeiro", label: "Financeiro", icon: Wallet, roles: STAFF },
   { to: "/calendario", label: "Calendário", icon: CalendarDays },
   { to: "/relatorios", label: "Relatórios", icon: FileBarChart, roles: STAFF },
   { to: "/usuarios", label: "Usuários e auditoria", icon: ShieldCheck, roles: ["admin", "coord_geral"] },
@@ -50,12 +51,13 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   const nav = (
     <nav className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
-      <div className="flex items-center gap-3 px-5 py-6">
-        <div className="grid size-10 place-items-center rounded-xl bg-sidebar-primary font-display text-lg font-black text-sidebar-primary-foreground">C</div>
-        <div>
-          <p className="font-display text-sm font-bold tracking-wide text-sidebar-accent-foreground">GESTÃO CREIO</p>
-          <p className="text-[11px] text-sidebar-foreground/70">{isCongLeader ? "Gestão da congregação" : "Gestão geral do setor"}</p>
+      <div className="px-4 pt-5 pb-4">
+        <div className="rounded-xl bg-white px-3 py-2 shadow-sm">
+          <img src="/creio-logo.png" alt="CREIO São Bernardo do Campo" className="mx-auto h-11 w-auto object-contain" />
         </div>
+        <p className="mt-2 text-center text-[11px] font-medium text-sidebar-foreground/70">
+          {isCongLeader ? "Gestão da congregação" : "Gestão geral do setor"}
+        </p>
       </div>
       <div className="flex-1 space-y-1 overflow-y-auto px-3">
         {items.map((i) => (

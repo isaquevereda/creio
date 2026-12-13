@@ -18,6 +18,18 @@ export const STATUS_LIDER: Opt[] = [
   { value: "afastado", label: "Afastado", tone: "warning" },
 ];
 
+export const POSICAO_LIDER: Opt[] = [
+  { value: "1", label: "1º Líder", tone: "info" },
+  { value: "2", label: "2º Líder", tone: "muted" },
+];
+
+export const SITUACAO_CONG: Opt[] = [
+  { value: "regular", label: "Trabalho regular", tone: "success" },
+  { value: "acompanhar", label: "Precisa de acompanhamento", tone: "warning" },
+  { value: "sem_lider", label: "Sem líder / A estruturar", tone: "danger" },
+  { value: "inativo", label: "Inativo", tone: "muted" },
+];
+
 export const STATUS_CONTATO: Opt[] = [
   { value: "aguardando", label: "Aguardando retorno", tone: "warning" },
   { value: "respondido", label: "Respondido", tone: "info" },
@@ -48,6 +60,11 @@ export const SITUACAO_ADOL: Opt[] = [
   { value: "visitante", label: "Visitante", tone: "info" },
 ];
 
+export const SIM_NAO: Opt[] = [
+  { value: "sim", label: "Sim", tone: "success" },
+  { value: "nao", label: "Não", tone: "muted" },
+];
+
 export const TIPO_ATIVIDADE: Opt[] = [
   { value: "reuniao_lideranca", label: "Reunião de liderança", tone: "info" },
   { value: "culto", label: "Culto de adolescentes", tone: "default" },
@@ -70,7 +87,7 @@ export const RECORRENCIA: Opt[] = [
 export const ORIGEM_ENTRADA = ["Contribuições", "Ofertas", "Patrocínios", "Inscrições de eventos", "Arrecadações", "Campanhas financeiras", "Outras receitas"];
 export const CATEGORIA_SAIDA = ["Eventos", "Materiais", "Transporte", "Alimentação", "Mídia e comunicação", "Logística", "Manutenção", "Outras despesas"];
 export const FORMA_PAGAMENTO = ["PIX", "Dinheiro", "Transferência", "Cartão", "Boleto", "Outro"];
-export const FUNCOES_EQUIPE = ["Coordenador geral", "Vice-coordenador", "Secretaria", "Tesouraria", "Comunicação e mídia", "Logística", "Organização de eventos", "Equipe de apoio"];
+export const FUNCOES_EQUIPE = ["Coordenador geral", "Coordenador auxiliar", "Vice-coordenador", "Secretaria", "Tesouraria", "Comunicação e mídia", "Regência", "Eventos e Decoração", "Logística", "Organização de eventos", "Equipe de apoio"];
 
 export const toOpts = (a: string[]): Opt[] => a.map((v) => ({ value: v, label: v }));
 export const labelOf = (opts: Opt[], v?: string | null) => opts.find((o) => o.value === v)?.label ?? v ?? "—";

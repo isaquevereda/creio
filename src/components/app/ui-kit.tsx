@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { Search, Trash2, Pencil, Plus, FileDown, FileSpreadsheet } from "lucide-react";
+import { Search, Trash2, Pencil, Plus, FileDown, FileSpreadsheet, ArrowUpDown, ArrowUp, ArrowDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -185,6 +185,7 @@ export function DataTable<R extends Record<string, any>>({
 }) {
   const [q, setQ] = useState("");
   const [f, setF] = useState<Record<string, string>>({});
+  const [sort, setSort] = useState<{ key: string; dir: "asc" | "desc" } | null>(null);
   const filtered = useMemo(() => {
     const term = q.trim().toLowerCase();
     return rows.filter((r) => {
@@ -199,6 +200,27 @@ export function DataTable<R extends Record<string, any>>({
       return true;
     });
   }, [rows, q, f, filters, cols, searchKeys]);
+
+  const sorted = useMemo(() => {
+    if (!sort) return filtered;
+    const col = cols.find((c) => c.key === sort.key);
+    if (!col) return filtered;
+    const val = (r: R) => {
+      const raw = r[col.key];
+      if (typeof raw === "number") return raw;
+      return col.text ? col.text(r) : String(raw ?? "");
+    };
+    const mult = sort.dir === "asc" ? 1 : -1;
+    return [...filtered].sort((a, b) => {
+      const va = val(a);
+      const vb = val(b);
+      if (typeof va === "number" && typeof vb === "number") return (va - vb) * mult;
+      return String(va).localeCompare(String(vb), "pt-BR", { numeric: true, sensitivity: "base" }) * mult;
+    });
+  }, [filtered, sort, cols]);
+
+  const toggleSort = (key: string) =>
+    setSort((prev) => (prev?.key !== key ? { key, dir: "asc" } : prev.dir === "asc" ? { key, dir: "desc" } : null));
 
   const exportCols: Col[] = cols.map((c) => ({ key: c.key, label: c.label, fmt: (_v, row) => (c.text ? c.text(row as R) : String((row as R)[c.key] ?? "")) }));
 
@@ -217,8 +239,8 @@ export function DataTable<R extends Record<string, any>>({
         ))}
         {exportTitle && (
           <div className="flex gap-1">
-            <Button size="sm" variant="outline" onClick={() => exportPDF(exportTitle, exportCols, filtered)}><FileDown /> PDF</Button>
-            <Button size="sm" variant="outline" onClick={() => exportExcel(exportTitle, exportCols, filtered)}><FileSpreadsheet /> Excel</Button>
+            <Button size="sm" variant="outline" onClick={() => exportPDF(exportTitle, exportCols, sorted)}><FileDown /> PDF</Button>
+            <Button size="sm" variant="outline" onClick={() => exportExcel(exportTitle, exportCols, sorted)}><FileSpreadsheet /> Excel</Button>
           </div>
         )}
       </div>
@@ -226,12 +248,30 @@ export function DataTable<R extends Record<string, any>>({
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b bg-muted/50 text-left text-xs uppercase tracking-wide text-muted-foreground">
-              {cols.map((c) => <th key={c.key} className="px-4 py-3 font-semibold">{c.label}</th>)}
+              {cols.map((c) => {
+                const active = sort?.key === c.key;
+                return (
+                  <th key={c.key} className="px-4 py-3 font-semibold">
+                    <button
+                      type="button"
+                      onClick={() => toggleSort(c.key)}
+                      className={cn("group inline-flex items-center gap-1 text-left uppercase hover:text-foreground", active && "text-foreground")}
+                    >
+                      <span>{c.label}</span>
+                      {active ? (
+                        sort.dir === "asc" ? <ArrowUp className="size-3.5" /> : <ArrowDown className="size-3.5" />
+                      ) : (
+                        <ArrowUpDown className="size-3.5 opacity-0 transition-opacity group-hover:opacity-60" />
+                      )}
+                    </button>
+                  </th>
+                );
+              })}
               {(onEdit || onDelete) && <th className="px-4 py-3" />}
             </tr>
           </thead>
           <tbody>
-            {filtered.map((r, i) => (
+            {sorted.map((r, i) => (
               <tr key={r.id ?? i} className={cn("border-b last:border-0 hover:bg-muted/40", onRowClick && "cursor-pointer")} onClick={() => onRowClick?.(r)}>
                 {cols.map((c) => <td key={c.key} className={cn("px-4 py-3", c.className)}>{c.render ? c.render(r) : String(r[c.key] ?? "—")}</td>)}
                 {(onEdit || onDelete) && (

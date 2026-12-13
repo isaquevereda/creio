@@ -38,17 +38,12 @@ const acaoFields: Field[] = [
 ];
 
 function FinPage() {
-  const { canFinance, isCongLeader, congId } = useAuth();
+  const { canFinance, canViewFinance } = useAuth();
   const movsAll = useList("movimentos", "*", "data", false);
   const acoesAll = useList("acoes_financeiras", "*", "data_prevista", true);
-  const congs = useList("congregacoes", "id,nome", "nome", true);
-  // caixa: "geral" (CREIO), "todos" (consolidado) ou id da congregação
-  const [caixa, setCaixa] = useState<string>("geral");
-  const box = isCongLeader ? congId ?? "" : caixa;
-  const inBox = (r: any) => (box === "todos" ? true : box === "geral" ? !r.congregacao_id : r.congregacao_id === box);
+  const inBox = (r: any) => !r.congregacao_id;
   const movs = { data: (movsAll.data ?? []).filter(inBox) };
   const acoes = { data: (acoesAll.data ?? []).filter(inBox) };
-  const boxCong = box === "geral" || box === "todos" ? null : box;
   const save = useSave("movimentos", "Movimentação salva");
   const del = useRemove("movimentos");
   const saveA = useSave("acoes_financeiras", "Ação salva");
@@ -56,7 +51,7 @@ function FinPage() {
   const [edit, setEdit] = useState<Record<string, unknown> | null>(null);
   const [aEdit, setAEdit] = useState<Record<string, unknown> | null>(null);
 
-  if (!canFinance && !isCongLeader) return <Empty>Você não tem acesso ao módulo financeiro.</Empty>;
+  if (!canViewFinance) return <Empty>Você não tem acesso ao módulo financeiro.</Empty>;
   const all = movs.data ?? [];
   const s = financeSummary(all);
   const flow = cashflow(all);
@@ -78,28 +73,21 @@ function FinPage() {
     ) },
   ];
 
-  const congName = (cid: string) => (congs.data ?? []).find((c) => c.id === cid)?.nome ?? "Congregação";
-  const porCong = (congs.data ?? []).map((c) => ({ id: c.id, nome: c.nome, ...financeSummary((movsAll.data ?? []).filter((m) => m.congregacao_id === c.id)) }));
-  const title = isCongLeader ? `Financeiro — ${congName(box)}` : box === "todos" ? "Comparativo dos caixas (independentes)" : box === "geral" ? "Caixa geral do CREIO" : `Caixa — ${congName(box)}`;
-
   return (
     <>
-      {!isCongLeader && (
-        <div className="mb-4 flex flex-wrap items-center gap-2">
-          <span className="text-sm text-muted-foreground">Caixa:</span>
-          <select aria-label="Selecionar caixa" className="h-9 rounded-md border border-input bg-background px-3 text-sm" value={caixa} onChange={(e) => setCaixa(e.target.value)}>
-            <option value="todos">Visão comparativa (cada caixa separado)</option>
-            <option value="geral">Caixa geral do CREIO</option>
-            {(congs.data ?? []).map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
-          </select>
-        </div>
-      )}
-      <PageHeader title={title} subtitle={isCongLeader ? "Caixa exclusivo da sua congregação" : "Previsões, movimentações e ações de arrecadação"}
-        actions={box !== "todos" && <>
-          <Button onClick={() => setEdit({ tipo: "entrada", data: today, situacao: "realizado" })}><ArrowUpCircle /> Nova entrada</Button>
-          <Button variant="outline" onClick={() => setEdit({ tipo: "saida", data: today, situacao: "realizado" })}><ArrowDownCircle /> Nova saída</Button>
-        </>} />
-      {box !== "todos" && <><div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <PageHeader
+        title="Caixa geral do CREIO"
+        subtitle={canFinance ? "Previsões, movimentações e ações de arrecadação" : "Visualização do caixa geral (somente leitura)"}
+        actions={
+          canFinance && (
+            <>
+              <Button onClick={() => setEdit({ tipo: "entrada", data: today, situacao: "realizado" })}><ArrowUpCircle /> Nova entrada</Button>
+              <Button variant="outline" onClick={() => setEdit({ tipo: "saida", data: today, situacao: "realizado" })}><ArrowDownCircle /> Nova saída</Button>
+            </>
+          )
+        }
+      />
+      <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Stat label="Saldo atual do caixa" value={brl(s.saldo)} icon={<Wallet className="size-4" />} tone={s.saldo >= 0 ? "success" : "danger"} />
         <Stat label="Entradas no mês" value={brl(s.entMes)} tone="success" />
         <Stat label="Saídas no mês" value={brl(s.saiMes)} tone="danger" />
@@ -108,20 +96,8 @@ function FinPage() {
         <Stat label="Contas a pagar" value={brl(s.aPagar)} tone="warning" />
         <Stat label="Saldo previsto" value={brl(s.saldoPrevisto)} hint="Saldo + a receber − a pagar" />
         <Stat label="Movimentações" value={all.length} />
-      </div></>}
-      {box === "todos" && (
-        <Panel title="Saldo por caixa" className="mb-6">
-          <DataTable rows={[{ id: "geral", nome: "Caixa geral do CREIO", ...financeSummary((movsAll.data ?? []).filter((m) => !m.congregacao_id)) }, ...porCong]} exportTitle="Saldo por caixa"
-            cols={[
-              { key: "nome", label: "Caixa", render: (r: any) => <button className="font-medium text-primary hover:underline" onClick={() => setCaixa(r.id)}>{r.nome}</button>, text: (r: any) => r.nome },
-              { key: "saldo", label: "Saldo", text: (r: any) => brl(r.saldo) },
-              { key: "entMes", label: "Entradas no mês", text: (r: any) => brl(r.entMes) },
-              { key: "saiMes", label: "Saídas no mês", text: (r: any) => brl(r.saiMes) },
-              { key: "saldoPrevisto", label: "Saldo previsto", text: (r: any) => brl(r.saldoPrevisto) },
-            ]} />
-        </Panel>
-      )}
-      {box !== "todos" && <><Panel title="Fluxo de caixa (6 meses)" className="mb-6">
+      </div>
+      <Panel title="Fluxo de caixa (6 meses)" className="mb-6">
         <div className="h-64"><ResponsiveContainer><BarChart data={flow}><CartesianGrid strokeDasharray="3 3" stroke="var(--border)" /><XAxis dataKey="mes" fontSize={11} /><YAxis fontSize={11} /><Tooltip formatter={(v) => brl(Number(v))} /><Legend /><Bar dataKey="entradas" name="Entradas" fill="var(--chart-3)" radius={[4, 4, 0, 0]} /><Bar dataKey="saidas" name="Saídas" fill="var(--chart-5)" radius={[4, 4, 0, 0]} /></BarChart></ResponsiveContainer></div>
       </Panel>
       <Tabs defaultValue="todas">
@@ -136,12 +112,12 @@ function FinPage() {
           ["todas", all], ["entradas", all.filter((m) => m.tipo === "entrada")], ["saidas", all.filter((m) => m.tipo === "saida")], ["previstos", all.filter((m) => m.situacao === "previsto")],
         ] as const).map(([k, rows]) => (
           <TabsContent key={k} value={k}>
-            <DataTable rows={rows as any[]} cols={movCols} exportTitle={`Financeiro - ${k}`} onEdit={(r) => setEdit(r)} onDelete={(r) => del.mutate(r.id)}
+            <DataTable rows={rows as any[]} cols={movCols} exportTitle={`Financeiro - ${k}`} onEdit={canFinance ? (r) => setEdit(r) : undefined} onDelete={canFinance ? (r) => del.mutate(r.id) : undefined}
               filters={[{ key: "categoria", label: "Categoria", options: toOpts([...ORIGEM_ENTRADA, ...CATEGORIA_SAIDA]) }]} />
           </TabsContent>
         ))}
         <TabsContent value="acoes">
-          {box !== "todos" && <div className="mb-3 flex justify-end"><Button onClick={() => setAEdit({})}><Target /> Nova ação</Button></div>}
+          {canFinance && <div className="mb-3 flex justify-end"><Button onClick={() => setAEdit({})}><Target /> Nova ação</Button></div>}
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {(acoes.data ?? []).map((a) => {
               const liq = Number(a.arrecadado) - Number(a.despesas);
@@ -160,27 +136,29 @@ function FinPage() {
                     <dt className="text-muted-foreground">Despesas</dt><dd className="text-right">{brl(a.despesas)}</dd>
                     <dt className="font-semibold">Resultado líquido</dt><dd className="text-right font-semibold">{brl(liq)}</dd>
                   </dl>
-                  <div className="mt-3 flex gap-3 text-xs">
-                    <button className="text-primary hover:underline" onClick={() => setAEdit(a)}>Editar</button>
-                    <button className="text-destructive hover:underline" onClick={() => confirm("Excluir ação?") && delA.mutate(a.id)}>Excluir</button>
-                  </div>
+                  {canFinance && (
+                    <div className="mt-3 flex gap-3 text-xs">
+                      <button className="text-primary hover:underline" onClick={() => setAEdit(a)}>Editar</button>
+                      <button className="text-destructive hover:underline" onClick={() => confirm("Excluir ação?") && delA.mutate(a.id)}>Excluir</button>
+                    </div>
+                  )}
                 </div>
               );
             })}
           </div>
           {(acoes.data ?? []).length === 0 && <Empty>Nenhuma ação de arrecadação planejada.</Empty>}
         </TabsContent>
-      </Tabs></>}
+      </Tabs>
       <EntityDialog open={!!edit} onOpenChange={(o) => !o && setEdit(null)} title={tipo === "entrada" ? "Entrada" : "Saída"} fields={movFields(tipo)} initial={edit} saving={save.isPending}
         onSubmit={async (v, files) => {
           const out: Record<string, unknown> = { ...v, tipo };
-          if (!v.id) out.congregacao_id = boxCong;
-          if (files.comprovante) out.comprovante_path = await uploadFile(files.comprovante, boxCong ? `cong/${boxCong}/comprovantes` : "comprovantes");
+          if (!v.id) out.congregacao_id = null;
+          if (files.comprovante) out.comprovante_path = await uploadFile(files.comprovante, "comprovantes");
           await save.mutateAsync(out);
           setEdit(null);
         }} />
       <EntityDialog open={!!aEdit} onOpenChange={(o) => !o && setAEdit(null)} title="Ação de arrecadação" fields={acaoFields} initial={aEdit} saving={saveA.isPending}
-        onSubmit={async (v) => { await saveA.mutateAsync(v.id ? v : { ...v, congregacao_id: boxCong }); setAEdit(null); }} />
+        onSubmit={async (v) => { await saveA.mutateAsync(v.id ? v : { ...v, congregacao_id: null }); setAEdit(null); }} />
     </>
   );
 }
