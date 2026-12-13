@@ -125,6 +125,7 @@ function LiderProfile() {
             <dl className="space-y-2 text-sm">
               <div className="flex justify-between gap-2"><dt className="text-muted-foreground">Posição</dt><dd>{labelOf(POSICAO_LIDER, l.posicao)}</dd></div>
               {segundo && <div className="flex justify-between gap-2"><dt className="text-muted-foreground">2º Líder</dt><dd><Link to="/lideres/$id" params={{ id: segundo.id }} className="text-primary hover:underline">{segundo.nome}</Link></dd></div>}
+              <div className="flex justify-between gap-2"><dt className="text-muted-foreground">Nascimento</dt><dd>{fmtDate(l.data_nascimento)}</dd></div>
               <div className="flex justify-between gap-2"><dt className="text-muted-foreground">Telefone</dt><dd>{l.telefone ?? "—"}</dd></div>
               <div className="flex justify-between gap-2"><dt className="text-muted-foreground">Pastor</dt><dd>{l.pastor ?? "—"}</dd></div>
               <div><dt className="text-muted-foreground">Observações</dt><dd className="mt-1 whitespace-pre-wrap">{l.observacoes ?? "—"}</dd></div>

@@ -24,6 +24,7 @@ export function liderFields(congs: { id: string; nome: string }[]): Field[] {
     { name: "congregacao_id", label: "Igreja / congregação", type: "select", options: congs.map((c) => ({ value: c.id, label: c.nome })) },
     { name: "pastor", label: "Pastor responsável" },
     { name: "qtd_adolescentes", label: "Quantidade de adolescentes", type: "number" },
+    { name: "data_nascimento", label: "Data de nascimento", type: "date" },
     { name: "data_inicio", label: "Assumiu a liderança em", type: "date" },
     { name: "status", label: "Situação", type: "select", options: STATUS_LIDER, required: true },
     { name: "segundo_lider_nome", label: "2º Líder (opcional)" },

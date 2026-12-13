@@ -34,6 +34,9 @@ function CadastroPage() {
   const [posicao, setPosicao] = useState<"1" | "2">("1");
   const [equipeId, setEquipeId] = useState("");
   const [nome, setNome] = useState("");
+  const [email, setEmail] = useState("");
+  const [senha, setSenha] = useState("");
+  const [dataNascimento, setDataNascimento] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
   const [telefone, setTelefone] = useState("");
   const [dataInicio, setDataInicio] = useState("");
@@ -110,6 +113,9 @@ function CadastroPage() {
     setLiderId("");
     setEquipeId("");
     setNome("");
+    setEmail("");
+    setSenha("");
+    setDataNascimento("");
     setWhatsapp("");
     setTelefone("");
     setDataInicio("");
@@ -126,6 +132,9 @@ function CadastroPage() {
         data: {
           tipo,
           nome,
+          email,
+          senha,
+          data_nascimento: tipo === "lider" ? dataNascimento : undefined,
           whatsapp,
           telefone,
           congregacao_id: tipo === "lider" ? congId : undefined,
@@ -306,12 +315,24 @@ function CadastroPage() {
                     <Label>Telefone alternativo</Label>
                     <Input type="tel" value={telefone} onChange={(e) => setTelefone(e.target.value)} placeholder="(11) 99999-9999" />
                   </div>
-                  <div className="space-y-1.5 sm:col-span-2">
+                  <div className="space-y-1.5">
+                    <Label>Data de nascimento *</Label>
+                    <Input type="date" value={dataNascimento} onChange={(e) => setDataNascimento(e.target.value)} required />
+                  </div>
+                  <div className="space-y-1.5">
                     <Label>Assumiu a liderança em</Label>
                     <Input type="date" value={dataInicio} onChange={(e) => setDataInicio(e.target.value)} />
                   </div>
                 </>
               ) : null}
+              <div className="space-y-1.5">
+                <Label>E-mail para acesso ao sistema {tipo === "lider" ? "*" : "(opcional)"}</Label>
+                <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="seuemail@exemplo.com" required={tipo === "lider"} />
+              </div>
+              <div className="space-y-1.5">
+                <Label>Senha de acesso (mín. 6 caracteres) {tipo === "lider" ? "*" : "(opcional)"}</Label>
+                <Input type="password" minLength={6} value={senha} onChange={(e) => setSenha(e.target.value)} placeholder="••••••" required={tipo === "lider"} />
+              </div>
               <div className="space-y-1.5 sm:col-span-2">
                 <Label>Observações / Disponibilidade</Label>
                 <Textarea rows={3} value={observacoes} onChange={(e) => setObservacoes(e.target.value)} placeholder="Informações adicionais que gostaria de compartilhar…" />

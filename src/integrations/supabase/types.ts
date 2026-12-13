@@ -435,6 +435,7 @@ export type Database = {
           created_at: string
           created_by: string | null
           data_inicio: string | null
+          data_nascimento: string | null
           id: string
           nome: string
           observacoes: string | null
@@ -451,6 +452,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           data_inicio?: string | null
+          data_nascimento?: string | null
           id?: string
           nome: string
           observacoes?: string | null
@@ -466,6 +468,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           data_inicio?: string | null
+          data_nascimento?: string | null
           id?: string
           nome?: string
           observacoes?: string | null
