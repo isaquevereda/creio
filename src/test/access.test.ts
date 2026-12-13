@@ -3,12 +3,12 @@ import { activityPayload, canManageActivity, congregationMenuAllows, homeForRole
 
 describe("ambientes atribuídos pela administração", () => {
   it("menu do líder de congregação não inclui acessos setoriais", () => {
-    for (const path of ["/dashboard", "/lideres", "/congregacoes", "/organograma", "/financeiro", "/relatorios", "/usuarios"]) {
+    for (const path of ["/dashboard", "/lideres", "/congregacoes", "/financeiro", "/relatorios", "/usuarios"]) {
       expect(congregationMenuAllows(path)).toBe(false);
     }
   });
-  it("mantém o painel Minha congregação e os módulos locais do líder", () => {
-    for (const path of ["/minha-congregacao", "/reunioes", "/adolescentes", "/calendario"]) {
+  it("mantém o painel Minha congregação e os módulos locais do líder (incluindo Organograma visual)", () => {
+    for (const path of ["/minha-congregacao", "/reunioes", "/adolescentes", "/organograma", "/calendario"]) {
       expect(congregationMenuAllows(path)).toBe(true);
     }
   });

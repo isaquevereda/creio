@@ -6,7 +6,7 @@ export function isCongregationOnly(roles: readonly Role[]) {
 }
 
 export function congregationMenuAllows(path: string) {
-  return !["/dashboard", "/lideres", "/congregacoes", "/organograma", "/financeiro", "/relatorios", "/usuarios"].includes(path);
+  return !["/dashboard", "/lideres", "/congregacoes", "/financeiro", "/relatorios", "/usuarios"].includes(path);
 }
 
 export function homeForRoles(roles: readonly Role[]): "/minha-congregacao" | "/lideres" | "/dashboard" {

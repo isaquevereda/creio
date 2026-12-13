@@ -30,7 +30,7 @@ export function frequency(presencas: Presenca[]) {
     if (p.status === "aguardando") continue;
     const s = m.get(p.lider_id) ?? { total: 0, presente: 0, justificada: 0, nao_justificada: 0 };
     s.total++;
-    if (p.status === "presente") s.presente++;
+    if (p.status === "presente" || p.status === "representada") s.presente++;
     else if (p.status === "justificada") s.justificada++;
     else s.nao_justificada++;
     m.set(p.lider_id, s);

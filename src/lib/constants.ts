@@ -48,6 +48,7 @@ export const MEIO_CONTATO: Opt[] = [
 
 export const STATUS_PRESENCA: Opt[] = [
   { value: "presente", label: "Presente", tone: "success" },
+  { value: "representada", label: "Representante presente", tone: "info" },
   { value: "ausente", label: "Ausente", tone: "danger" },
   { value: "justificada", label: "Falta justificada", tone: "info" },
   { value: "nao_justificada", label: "Falta não justificada", tone: "danger" },

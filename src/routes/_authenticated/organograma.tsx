@@ -45,8 +45,7 @@ function Node({ m, all }: { m: M; all: M[] }) {
 
 function OrgPage() {
   const { has, isCongLeader } = useAuth();
-  if (isCongLeader) return <Empty>Os acessos setoriais são exclusivos da coordenação e equipe do setor.</Empty>;
-  const canEdit = has("admin", "coord_geral");
+  const canEdit = !isCongLeader && has("admin", "coord_geral");
   const equipe = useList("equipe", "*", "nome", true);
   const save = useSave("equipe", "Integrante salvo");
   const del = useRemove("equipe");
@@ -151,27 +150,31 @@ function OrgPage() {
           <div className="overflow-x-auto pb-4"><div className="flex min-w-max justify-center gap-8">{roots.map((r) => <Node key={r.id} m={r} all={all} />)}</div></div>
         )}
       </Panel>
-      <h2 className="mb-3 text-lg font-bold">Equipe interna</h2>
-      <DataTable rows={all.filter((m) => m.categoria === "interna")} exportTitle="Equipe interna"
-        onEdit={canEdit ? (r) => { setEdit(r); setOpen(true); } : undefined} onDelete={canEdit ? (r) => del.mutate(r.id) : undefined}
-        cols={[
-          { key: "nome", label: "Nome", render: (r) => <div className="flex items-center gap-3"><Avatar path={r.foto_url} nome={r.nome} /><span className="font-semibold">{r.nome}</span></div> },
-          { key: "funcao", label: "Função", text: (r) => r.funcao ?? "" },
-          { key: "area", label: "Área", text: (r) => r.area ?? "" },
-          { key: "telefone", label: "Telefone", text: (r) => (r as M & { telefone?: string }).telefone ?? "" },
-          { key: "status", label: "Status", text: (r) => r.status, render: (r) => <Pill tone={r.status === "ativo" ? "success" : "muted"}>{r.status}</Pill> },
-        ]} />
-      <h2 className="mb-3 mt-8 text-lg font-bold">Coordenação setorial</h2>
-      <DataTable rows={coordRows} exportTitle="Coordenação setorial"
-        onEdit={canEdit ? (r) => { setEdit(r); setOpen(true); } : undefined} onDelete={canEdit ? (r) => del.mutate(r.id) : undefined}
-        cols={[
-          { key: "nome", label: "Coordenador", render: (r) => <span className="font-semibold">{r.nome}</span> },
-          { key: "funcao", label: "Função", text: (r) => r.funcao ?? "", render: (r) => r.funcao ?? "—" },
-          { key: "area", label: "Área de responsabilidade", text: (r) => r.area ?? "", render: (r) => r.area ?? "—" },
-          { key: "_escopo", label: "Atuação / equipe", text: (r) => r._escopo, render: (r) => <span className="text-muted-foreground">{r._escopo}</span> },
-          { key: "status", label: "Status", text: (r) => r.status, render: (r) => <Pill tone={r.status === "ativo" ? "success" : "muted"}>{r.status}</Pill> },
-        ]} />
-      <p className="mt-2 text-xs text-muted-foreground">Integrantes de subgrupos (ex.: equipe de Mídia) devem ser cadastrados em Equipe interna respondendo à respectiva coordenadora.</p>
+      {!isCongLeader && (
+        <>
+          <h2 className="mb-3 text-lg font-bold">Equipe interna</h2>
+          <DataTable rows={all.filter((m) => m.categoria === "interna")} exportTitle="Equipe interna"
+            onEdit={canEdit ? (r) => { setEdit(r); setOpen(true); } : undefined} onDelete={canEdit ? (r) => del.mutate(r.id) : undefined}
+            cols={[
+              { key: "nome", label: "Nome", render: (r) => <div className="flex items-center gap-3"><Avatar path={r.foto_url} nome={r.nome} /><span className="font-semibold">{r.nome}</span></div> },
+              { key: "funcao", label: "Função", text: (r) => r.funcao ?? "" },
+              { key: "area", label: "Área", text: (r) => r.area ?? "" },
+              { key: "telefone", label: "Telefone", text: (r) => (r as M & { telefone?: string }).telefone ?? "" },
+              { key: "status", label: "Status", text: (r) => r.status, render: (r) => <Pill tone={r.status === "ativo" ? "success" : "muted"}>{r.status}</Pill> },
+            ]} />
+          <h2 className="mb-3 mt-8 text-lg font-bold">Coordenação setorial</h2>
+          <DataTable rows={coordRows} exportTitle="Coordenação setorial"
+            onEdit={canEdit ? (r) => { setEdit(r); setOpen(true); } : undefined} onDelete={canEdit ? (r) => del.mutate(r.id) : undefined}
+            cols={[
+              { key: "nome", label: "Coordenador", render: (r) => <span className="font-semibold">{r.nome}</span> },
+              { key: "funcao", label: "Função", text: (r) => r.funcao ?? "", render: (r) => r.funcao ?? "—" },
+              { key: "area", label: "Área de responsabilidade", text: (r) => r.area ?? "", render: (r) => r.area ?? "—" },
+              { key: "_escopo", label: "Atuação / equipe", text: (r) => r._escopo, render: (r) => <span className="text-muted-foreground">{r._escopo}</span> },
+              { key: "status", label: "Status", text: (r) => r.status, render: (r) => <Pill tone={r.status === "ativo" ? "success" : "muted"}>{r.status}</Pill> },
+            ]} />
+          <p className="mt-2 text-xs text-muted-foreground">Integrantes de subgrupos (ex.: equipe de Mídia) devem ser cadastrados em Equipe interna respondendo à respectiva coordenadora.</p>
+        </>
+      )}
       <EntityDialog open={open} onOpenChange={setOpen} title={edit?.id ? "Editar integrante" : "Novo integrante"} fields={fields} initial={edit} saving={save.isPending}
         onSubmit={async (v, files) => {
           const out = { ...v };
