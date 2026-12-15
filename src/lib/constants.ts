@@ -88,7 +88,7 @@ export const RECORRENCIA: Opt[] = [
 export const ORIGEM_ENTRADA = ["Contribuições", "Ofertas", "Patrocínios", "Inscrições de eventos", "Arrecadações", "Campanhas financeiras", "Outras receitas"];
 export const CATEGORIA_SAIDA = ["Eventos", "Materiais", "Transporte", "Alimentação", "Mídia e comunicação", "Logística", "Manutenção", "Outras despesas"];
 export const FORMA_PAGAMENTO = ["PIX", "Dinheiro", "Transferência", "Cartão", "Boleto", "Outro"];
-export const FUNCOES_EQUIPE = ["Coordenador geral", "Coordenador auxiliar", "Vice-coordenador", "Secretaria", "Tesouraria", "Comunicação e mídia", "Regência", "Eventos e Decoração", "Logística", "Organização de eventos", "Equipe de apoio"];
+export const FUNCOES_EQUIPE = ["Coordenador geral", "Coordenador auxiliar", "Vice-coordenador", "Secretaria", "Tesouraria", "Comunicação e mídia", "Regência", "Músicos", "Eventos e Decoração", "Logística", "Organização de eventos", "Equipe de apoio"];
 
 export const toOpts = (a: string[]): Opt[] => a.map((v) => ({ value: v, label: v }));
 export const labelOf = (opts: Opt[], v?: string | null) => opts.find((o) => o.value === v)?.label ?? v ?? "—";

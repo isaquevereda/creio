@@ -29,7 +29,7 @@ const NAV: Item[] = [
   { to: "/reunioes", label: "Reuniões e presença", icon: CalendarCheck },
   { to: "/adolescentes", label: "Adolescentes", icon: Baby, roles: [...SECTOR_ALL, "lider_cong"] },
   { to: "/organograma", label: "Organograma e liderança", icon: Network, roles: [...STAFF, "lider_cong"] },
-  { to: "/financeiro", label: "Financeiro", icon: Wallet, roles: STAFF },
+  { to: "/financeiro", label: "Financeiro", icon: Wallet, roles: ["admin", "coord_geral", "coord_setorial", "tesouraria"] },
   { to: "/calendario", label: "Calendário", icon: CalendarDays },
   { to: "/relatorios", label: "Relatórios", icon: FileBarChart, roles: STAFF },
   { to: "/usuarios", label: "Usuários e auditoria", icon: ShieldCheck, roles: ["admin", "coord_geral"] },

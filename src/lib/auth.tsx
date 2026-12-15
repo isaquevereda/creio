@@ -63,7 +63,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isGeneral: has("admin", "coord_geral", "secretaria"),
         canMeetings: has("admin", "coord_geral", "coord_setorial", "secretaria", "equipe"),
         canFinance: has("admin", "tesouraria"),
-        canViewFinance: has("admin", "coord_geral", "coord_setorial", "secretaria", "tesouraria", "equipe"),
+        canViewFinance: has("admin", "coord_geral", "coord_setorial", "tesouraria"),
         isCongLeader: isCongregationOnly(roles),
         congId: vinc?.congregacao_id ?? null,
         liderId: vinc?.lider_id ?? null,
