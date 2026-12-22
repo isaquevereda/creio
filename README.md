@@ -1,4 +1,4 @@
-# Creio 
+# Creio - Gerenciamento de Lideres e Adolescentes
 
 DESENVOLVIMENTO DE UMA PLATAFORMA DE GESTÃO SETORIAL – CREIO
 
